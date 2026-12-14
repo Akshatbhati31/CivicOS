@@ -1,4 +1,5 @@
-# CivicOS 🏙️
+# 
+URBANTIQ 🏙️
 ### AI-Powered City Maintenance Intelligence Platform
 
 **Turning civic complaints into intelligent infrastructure decisions.**
