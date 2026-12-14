@@ -24,12 +24,12 @@ function DonutTooltip({
   if (!active || !payload?.length) return null
   const item = payload[0]
   return (
-    <div className="rounded-lg border border-white/[0.11] bg-[#0b1420]/97 px-2.5 py-2 shadow-2xl backdrop-blur-xl">
-      <div className="flex items-center gap-1.5 font-mono text-[8px] uppercase tracking-[0.08em] text-slate-500">
-        <span className="h-1.5 w-1.5 rounded-full" style={{ backgroundColor: item.payload?.color }} />
+    <div className="rounded-xl border border-[#E6E4DD] bg-white/95 px-3 py-2.5 shadow-panel backdrop-blur-xl">
+      <div className="flex items-center gap-2 font-mono text-[11px] font-medium uppercase tracking-[0.06em] text-[#78716C]">
+        <span className="h-2 w-2 rounded-full" style={{ backgroundColor: item.payload?.color }} />
         {item.name}
       </div>
-      <div className="num mt-1 text-[14px] text-slate-200">{item.value}</div>
+      <div className="num mt-1 text-[16px] font-semibold text-[#141413]">{item.value}</div>
     </div>
   )
 }
@@ -79,14 +79,14 @@ export function CategoryDonut({
         </PieChart>
       </ResponsiveContainer>
       <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center">
-        <span className="num text-[25px] font-medium leading-none text-slate-100">
+        <span className="num text-[28px] font-bold leading-none text-[#141413] sm:text-[32px]">
           {active ? active.value : sum}
         </span>
-        <span className="mt-1.5 max-w-[86px] truncate font-mono text-[7px] uppercase tracking-[0.14em] text-slate-600">
-          {active ? active.label : 'Total reports'}
+        <span className="mt-1.5 max-w-[100px] truncate font-mono text-[11px] font-medium uppercase tracking-[0.08em] text-[#78716C]">
+          {active ? active.label : 'Total'}
         </span>
       </div>
-      <span className="pointer-events-none absolute inset-[17%] rounded-full border border-white/[0.035]" />
+      <span className="pointer-events-none absolute inset-[17%] rounded-full border border-[#E6E4DD]" />
     </div>
   )
 }

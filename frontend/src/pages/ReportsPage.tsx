@@ -8,14 +8,14 @@ import {
   ChevronRight,
   Download,
   FilterX,
-  MapPin,
   Plus,
   Search,
-  SlidersHorizontal,
 } from 'lucide-react'
 import { PageHeader } from '@/components/layout/PageHeader'
+import { ScrollBlurReveal } from '@/components/motion/CinematicScroll'
 import { Button, IconButton } from '@/components/ui/Button'
 import { SeverityPill, StatusPill } from '@/components/ui/Badge'
+import { Panel } from '@/components/ui/Panel'
 import { CategoryIcon } from '@/components/ui/CategoryIcon'
 import { EmptyState, PageSkeleton } from '@/components/ui/States'
 import { IssueDrawer } from '@/components/issues/IssueDrawer'
@@ -29,7 +29,6 @@ import {
 } from '@/data/constants'
 import type { CivicIssue, IssueCategory, IssueStatus, Severity } from '@/data/types'
 import {
-  cn,
   downloadCsv,
   formatCurrency,
   formatDate,
@@ -58,12 +57,8 @@ function sortValue(issue: CivicIssue, key: SortKey): number {
   return STATUS_META[issue.status].step
 }
 
-function ageHours(issue: CivicIssue): number {
-  return (Date.now() - new Date(issue.reportedAt).getTime()) / 3_600_000
-}
-
 function exportRegister(issues: CivicIssue[]) {
-  downloadCsv('civicos-civic-reports.csv', [
+  downloadCsv('urbantiq-civic-reports.csv', [
     [
       'Report ID',
       'Title',
@@ -96,528 +91,452 @@ function exportRegister(issues: CivicIssue[]) {
       issue.location.address,
       issue.reportedAt,
       issue.resolvedAt ?? '',
-      issue.assignedTeamId ?? 'Unassigned',
+      issue.assignedTeamId ?? '',
       issue.estimate.cost,
       issue.estimate.hours,
       issue.estimate.slaHours,
       priorityScore(issue),
       issue.impact.affectedPeople,
-      issue.source === 'citizen' ? 'Citizen submission' : 'Seed demo data',
+      issue.source,
     ]),
   ])
 }
 
 export function ReportsPage() {
-  const { issues, teams, isLoading } = useCivicData()
+  const { issues, teams, isLoading, selectedArea } = useCivicData()
   const [searchParams, setSearchParams] = useSearchParams()
+
+  const [query, setQuery] = useState(searchParams.get('q') ?? '')
+  const [category, setCategory] = useState<IssueCategory | 'all'>(
+    (searchParams.get('category') as IssueCategory | null) ?? 'all',
+  )
+  const [severity, setSeverity] = useState<Severity | 'all'>(
+    (searchParams.get('severity') as Severity | null) ?? 'all',
+  )
+  const [status, setStatus] = useState<IssueStatus | 'all'>(
+    (searchParams.get('status') as IssueStatus | null) ?? 'all',
+  )
+  const [sortBy, setSortBy] = useState<SortKey>('priority')
+  const [sortDir, setSortDir] = useState<'desc' | 'asc'>('desc')
+  const [page, setPage] = useState(1)
   const [selectedIssueId, setSelectedIssueId] = useState<string | null>(null)
 
-  const rawSearch = searchParams.get('q') ?? ''
-  const rawCategory = searchParams.get('category') ?? 'all'
-  const rawSeverity = searchParams.get('severity') ?? 'all'
-  const rawStatus = searchParams.get('status') ?? 'all'
-  const rawSort = searchParams.get('sort') ?? 'priority'
-  const sortDirection = searchParams.get('dir') === 'asc' ? 'asc' : 'desc'
-  const page = Math.max(1, Number(searchParams.get('page') ?? 1) || 1)
-
-  const category: IssueCategory | 'all' = (CATEGORY_ORDER as readonly string[]).includes(rawCategory)
-    ? (rawCategory as IssueCategory)
-    : 'all'
-  const severity: Severity | 'all' = (SEVERITIES as readonly string[]).includes(rawSeverity)
-    ? (rawSeverity as Severity)
-    : 'all'
-  const status: IssueStatus | 'all' = (STATUS_ORDER as readonly string[]).includes(rawStatus)
-    ? (rawStatus as IssueStatus)
-    : 'all'
-  const sortBy: SortKey = SORT_OPTIONS.some((option) => option.value === rawSort)
-    ? (rawSort as SortKey)
-    : 'priority'
-
-  const updateParam = (key: string, value: string, defaultValue?: string) => {
-    const next = new URLSearchParams(searchParams)
-    if (!value || value === defaultValue) next.delete(key)
-    else next.set(key, value)
-    if (key !== 'page') next.delete('page')
-    setSearchParams(next, { replace: true })
-  }
-
-  const activeFilterCount = [
-    rawCategory !== 'all',
-    rawSeverity !== 'all',
-    rawStatus !== 'all',
-    rawSearch.length > 0,
-  ].filter(Boolean).length
-
-  const stats = useMemo(() => {
-    const open = issues.filter((issue) => issue.status !== 'Resolved')
-    const resolvedWeek = issues.filter(
-      (issue) =>
-        issue.resolvedAt && Date.now() - new Date(issue.resolvedAt).getTime() < 7 * 86_400_000,
-    ).length
-    return {
-      open: open.length,
-      critical: open.filter((issue) => issue.severity === 'critical').length,
-      unassigned: open.filter((issue) => !issue.assignedTeamId).length,
-      resolvedWeek,
-    }
-  }, [issues])
-
   const filtered = useMemo(() => {
-    const query = rawSearch.trim().toLowerCase()
-    return issues
-      .filter((issue) => {
-        if (category !== 'all' && issue.category !== category) return false
-        if (severity !== 'all' && issue.severity !== severity) return false
-        if (status !== 'all' && issue.status !== status) return false
-        if (!query) return true
-        return `${issue.id} ${issue.title} ${issue.description} ${issue.location.address} ${issue.location.area} ${issue.location.ward} ${issue.reporter.name} ${CATEGORY_META[issue.category].label} ${issue.status}`
-          .toLowerCase()
-          .includes(query)
-      })
-      .sort((a, b) => {
-        const delta = sortValue(b, sortBy) - sortValue(a, sortBy)
-        return sortDirection === 'desc' ? delta : -delta
-      })
-  }, [issues, category, severity, status, rawSearch, sortBy, sortDirection])
+    const q = query.trim().toLowerCase()
+    const list = issues.filter((issue) => {
+      if (category !== 'all' && issue.category !== category) return false
+      if (severity !== 'all' && issue.severity !== severity) return false
+      if (status !== 'all' && issue.status !== status) return false
+      if (!q) return true
+      return (
+        issue.id.toLowerCase().includes(q) ||
+        issue.title.toLowerCase().includes(q) ||
+        issue.location.area.toLowerCase().includes(q) ||
+        issue.location.ward.toLowerCase().includes(q) ||
+        issue.location.address.toLowerCase().includes(q)
+      )
+    })
 
-  const pageCount = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE))
-  const safePage = Math.min(page, pageCount)
-  const pageItems = filtered.slice((safePage - 1) * PAGE_SIZE, safePage * PAGE_SIZE)
-  const selectedIssue = issues.find((issue) => issue.id === selectedIssueId) ?? null
+    return [...list].sort((a, b) => {
+      const diff = sortValue(a, sortBy) - sortValue(b, sortBy)
+      return sortDir === 'desc' ? -diff : diff
+    })
+  }, [issues, query, category, severity, status, sortBy, sortDir])
 
-  const pageNumbers = useMemo(() => {
-    if (pageCount <= 6) return Array.from({ length: pageCount }, (_, index) => index + 1)
-    const start = Math.max(1, Math.min(safePage - 2, pageCount - 4))
-    return Array.from({ length: 5 }, (_, index) => start + index)
-  }, [pageCount, safePage])
+  const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE))
+  const safePage = Math.min(page, totalPages)
+  const pageItems = useMemo(
+    () => filtered.slice((safePage - 1) * PAGE_SIZE, safePage * PAGE_SIZE),
+    [filtered, safePage],
+  )
+
+  const selectedIssue = useMemo(
+    () => issues.find((issue) => issue.id === selectedIssueId) ?? null,
+    [issues, selectedIssueId],
+  )
+
+  const openCount = useMemo(
+    () => issues.filter((issue) => issue.status !== 'Resolved').length,
+    [issues],
+  )
+  const criticalCount = useMemo(
+    () =>
+      issues.filter(
+        (issue) => issue.status !== 'Resolved' && issue.severity === 'critical',
+      ).length,
+    [issues],
+  )
+  const inProgressCount = useMemo(
+    () => issues.filter((issue) => issue.status === 'In Progress').length,
+    [issues],
+  )
+  const resolvedCount = useMemo(
+    () => issues.filter((issue) => issue.status === 'Resolved').length,
+    [issues],
+  )
+
+  const hasFilters =
+    query.trim() !== '' ||
+    category !== 'all' ||
+    severity !== 'all' ||
+    status !== 'all'
 
   const clearFilters = () => {
-    setSearchParams(new URLSearchParams(), { replace: true })
+    setQuery('')
+    setCategory('all')
+    setSeverity('all')
+    setStatus('all')
+    setPage(1)
+    setSearchParams({})
   }
 
   if (isLoading) return <PageSkeleton />
 
-  const toggleDirection = () => updateParam('dir', sortDirection === 'desc' ? 'asc' : 'desc', 'desc')
-
   return (
-    <div>
+    <div className="space-y-8">
       <PageHeader
-        eyebrow="Operations / Report register"
+        eyebrow="Civic Operations · Reports"
         title="Civic Reports"
-        description="Every citizen signal, sensor alert and field observation in one auditable work-order register."
-        meta={
-          <span className="rounded border border-white/[0.08] bg-white/[0.025] px-2 py-0.5 font-mono text-[9px] text-slate-500">
-            {formatNumber(issues.length)} RECORDS
-          </span>
-        }
+        description={`Track, triage, and dispatch infrastructure reports across ${
+          selectedArea === 'All Areas' ? 'all city wards' : selectedArea
+        }.`}
         actions={
           <>
             <Button
               variant="secondary"
-              leadingIcon={<Download className="h-3.5 w-3.5" />}
+              size="sm"
               onClick={() => exportRegister(filtered)}
             >
-              Export {activeFilterCount ? 'filtered' : 'register'}
+              <Download className="h-3.5 w-3.5" />
+              Export CSV
             </Button>
-            <Link to="/portal">
-              <Button variant="primary" leadingIcon={<Plus className="h-3.5 w-3.5" />}>
-                Log report
+            <Link to="/portal?new=1">
+              <Button variant="primary" size="sm">
+                <Plus className="h-3.5 w-3.5" />
+                Submit report
               </Button>
             </Link>
           </>
         }
       />
 
-      <div className="mb-4 grid grid-cols-2 gap-2.5 md:grid-cols-4">
-        {[
-          {
-            label: 'Open work orders',
-            value: formatNumber(stats.open),
-            note: 'Active in the current register',
-            color: '#FBBF24',
-          },
-          {
-            label: 'Critical open',
-            value: formatNumber(stats.critical),
-            note: 'Require immediate operator review',
-            color: '#FB7185',
-          },
-          {
-            label: 'Unassigned',
-            value: formatNumber(stats.unassigned),
-            note: 'Awaiting crew dispatch',
-            color: '#818CF8',
-          },
-          {
-            label: 'Resolved · 7 days',
-            value: formatNumber(stats.resolvedWeek),
-            note: 'Verified close-outs',
-            color: '#34D399',
-          },
-        ].map((item) => (
-          <div key={item.label} className="panel flex items-center justify-between gap-3 px-3.5 py-3">
-            <div>
-              <div className="text-[8.5px] font-medium uppercase tracking-[0.115em] text-slate-500">
-                {item.label}
-              </div>
-              <div className="num mt-1.5 text-[22px] font-medium leading-none text-slate-100">
-                {item.value}
-              </div>
-              <div className="mt-1 text-[8.5px] text-slate-600">{item.note}</div>
+      {/* Open Editorial Counter Strip */}
+      <ScrollBlurReveal>
+        <div className="grid grid-cols-2 divide-y divide-[#E6E4DD] border-y border-[#E6E4DD] py-4 sm:grid-cols-4 sm:divide-x sm:divide-y-0">
+          <div className="px-4 py-2 first:pl-0">
+            <div className="text-xs font-medium text-[#78716C]">Open Queue</div>
+            <div className="stat-value mt-1 text-2xl">
+              {formatNumber(openCount)}
             </div>
-            <span
-              className="h-8 w-[2px] shrink-0 rounded-full"
-              style={{ backgroundColor: item.color, opacity: 0.6 }}
-            />
           </div>
-        ))}
-      </div>
-
-      <div className="panel mb-3 p-3">
-        <div className="flex flex-col gap-2 xl:flex-row xl:items-center">
-          <div className="relative min-w-0 flex-1">
-            <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-slate-600" />
-            <input
-              value={rawSearch}
-              onChange={(event) => updateParam('q', event.target.value)}
-              placeholder="Search ID, title, street, area or reporter…"
-              className="civic-input h-9 py-0 pl-9 text-[11.5px]"
-              aria-label="Search reports"
-            />
-            {rawSearch && (
-              <button
-                onClick={() => updateParam('q', '')}
-                className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[9px] text-slate-600 transition hover:text-slate-300"
-              >
-                Clear
-              </button>
-            )}
+          <div className="px-4 py-2">
+            <div className="text-xs font-medium text-[#78716C]">Critical</div>
+            <div className="stat-value mt-1 text-2xl text-[#E11D48]">
+              {formatNumber(criticalCount)}
+            </div>
           </div>
+          <div className="px-4 py-2">
+            <div className="text-xs font-medium text-[#78716C]">
+              In Progress
+            </div>
+            <div className="stat-value mt-1 text-2xl text-[#0D9488]">
+              {formatNumber(inProgressCount)}
+            </div>
+          </div>
+          <div className="px-4 py-2">
+            <div className="text-xs font-medium text-[#78716C]">Resolved</div>
+            <div className="stat-value mt-1 text-2xl text-[#059669]">
+              {formatNumber(resolvedCount)}
+            </div>
+          </div>
+        </div>
+      </ScrollBlurReveal>
 
-          <div className="grid grid-cols-2 gap-2 sm:grid-cols-4 xl:w-auto">
+      {/* Filter & Register */}
+      <ScrollBlurReveal delay={0.04}>
+        <Panel className="overflow-hidden p-0">
+          <div className="flex flex-wrap items-center gap-3 border-b border-[#EFEDE7] p-4">
+            <div className="relative min-w-[220px] flex-1">
+              <Search className="pointer-events-none absolute left-3.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#78716C]" />
+              <input
+                value={query}
+                onChange={(e) => {
+                  setQuery(e.target.value)
+                  setPage(1)
+                }}
+                placeholder="Search ID, title, area, ward, or address…"
+                className="h-9 w-full rounded-full border border-[#E6E4DD] bg-[#FAF9F6] pl-9 pr-4 text-xs text-[#141413] placeholder:text-[#78716C] focus:border-[#0D9488] focus:outline-none"
+              />
+            </div>
+
             <select
               value={category}
-              onChange={(event) => updateParam('category', event.target.value, 'all')}
-              className="civic-select h-9 w-full py-0 text-[10.5px] xl:w-[138px]"
+              onChange={(e) => {
+                setCategory(e.target.value as IssueCategory | 'all')
+                setPage(1)
+              }}
               aria-label="Filter by category"
+              className="h-9 rounded-full border border-[#E6E4DD] bg-[#FAF9F6] px-3.5 text-xs text-[#141413] focus:border-[#0D9488] focus:outline-none"
             >
               <option value="all">All categories</option>
-              {CATEGORY_ORDER.map((value) => (
-                <option key={value} value={value}>
-                  {CATEGORY_META[value].label}
+              {CATEGORY_ORDER.map((cat) => (
+                <option key={cat} value={cat}>
+                  {CATEGORY_META[cat].label}
                 </option>
               ))}
             </select>
+
             <select
               value={severity}
-              onChange={(event) => updateParam('severity', event.target.value, 'all')}
-              className="civic-select h-9 w-full py-0 text-[10.5px] xl:w-[112px]"
+              onChange={(e) => {
+                setSeverity(e.target.value as Severity | 'all')
+                setPage(1)
+              }}
               aria-label="Filter by severity"
+              className="h-9 rounded-full border border-[#E6E4DD] bg-[#FAF9F6] px-3.5 text-xs text-[#141413] focus:border-[#0D9488] focus:outline-none"
             >
               <option value="all">All severities</option>
-              {SEVERITIES.map((value) => (
-                <option key={value} value={value}>
-                  {SEVERITY_META[value].label}
+              {SEVERITIES.map((sev) => (
+                <option key={sev} value={sev}>
+                  {SEVERITY_META[sev].label}
                 </option>
               ))}
             </select>
+
             <select
               value={status}
-              onChange={(event) => updateParam('status', event.target.value, 'all')}
-              className="civic-select h-9 w-full py-0 text-[10.5px] xl:w-[128px]"
+              onChange={(e) => {
+                setStatus(e.target.value as IssueStatus | 'all')
+                setPage(1)
+              }}
               aria-label="Filter by status"
+              className="h-9 rounded-full border border-[#E6E4DD] bg-[#FAF9F6] px-3.5 text-xs text-[#141413] focus:border-[#0D9488] focus:outline-none"
             >
               <option value="all">All statuses</option>
-              {STATUS_ORDER.map((value) => (
-                <option key={value} value={value}>
-                  {value}
+              {STATUS_ORDER.map((st) => (
+                <option key={st} value={st}>
+                  {st}
                 </option>
               ))}
             </select>
-            <div className="flex gap-1.5">
+
+            <div className="flex items-center gap-1.5">
               <select
                 value={sortBy}
-                onChange={(event) => updateParam('sort', event.target.value, 'priority')}
-                className="civic-select h-9 min-w-0 flex-1 py-0 text-[10.5px] xl:w-[142px]"
+                onChange={(e) => setSortBy(e.target.value as SortKey)}
                 aria-label="Sort reports"
+                className="h-9 rounded-full border border-[#E6E4DD] bg-[#FAF9F6] px-3.5 text-xs text-[#141413] focus:border-[#0D9488] focus:outline-none"
               >
-                {SORT_OPTIONS.map((option) => (
-                  <option key={option.value} value={option.value}>
-                    {option.label}
+                {SORT_OPTIONS.map((opt) => (
+                  <option key={opt.value} value={opt.value}>
+                    Sort: {opt.label}
                   </option>
                 ))}
               </select>
               <IconButton
-                label={`Sort ${sortDirection === 'desc' ? 'descending' : 'ascending'}`}
-                onClick={toggleDirection}
-                className="h-9 w-9 shrink-0 rounded-lg border border-white/[0.08] bg-ink-950/60"
+                label="Toggle sort direction"
+                onClick={() =>
+                  setSortDir((prev) => (prev === 'desc' ? 'asc' : 'desc'))
+                }
               >
-                {sortDirection === 'desc' ? (
+                {sortDir === 'desc' ? (
                   <ArrowDown className="h-3.5 w-3.5" />
                 ) : (
                   <ArrowUp className="h-3.5 w-3.5" />
                 )}
               </IconButton>
             </div>
-          </div>
-        </div>
 
-        <div className="mt-2.5 flex flex-wrap items-center justify-between gap-2 border-t border-white/[0.055] pt-2.5">
-          <div className="flex items-center gap-2">
-            <SlidersHorizontal className="h-3 w-3 text-slate-600" />
-            <span className="text-[9.5px] text-slate-500">
-              Showing <span className="text-slate-300">{pageItems.length}</span> of{' '}
-              <span className="text-slate-300">{filtered.length}</span> matching work orders
-            </span>
-            {activeFilterCount > 0 && (
-              <span className="rounded border border-civic-cyan/15 bg-civic-cyan/[0.05] px-1.5 py-0.5 font-mono text-[7.5px] uppercase tracking-[0.08em] text-civic-cyan/75">
-                {activeFilterCount} filter{activeFilterCount > 1 ? 's' : ''} active
-              </span>
+            {hasFilters && (
+              <Button variant="ghost" size="sm" onClick={clearFilters}>
+                <FilterX className="h-3.5 w-3.5" />
+                Reset
+              </Button>
             )}
           </div>
-          {activeFilterCount > 0 && (
-            <button
-              onClick={clearFilters}
-              className="flex items-center gap-1.5 text-[9.5px] text-slate-500 transition hover:text-slate-200"
-            >
-              <FilterX className="h-3 w-3" /> Clear all filters
-            </button>
-          )}
-        </div>
-      </div>
 
-      <div className="panel overflow-hidden">
-        {filtered.length === 0 ? (
-          <EmptyState
-            icon={<Search className="h-4 w-4" />}
-            title="No reports match this filter set"
-            description="Try a broader search, remove a severity or status constraint, or restore the seed dataset from Settings."
-            action={
-              <Button variant="secondary" onClick={clearFilters}>
-                Reset filters
-              </Button>
-            }
-          />
-        ) : (
-          <>
-            <div className="hidden overflow-x-auto lg:block">
-              <table className="w-full min-w-[980px] text-left">
-                <thead>
-                  <tr className="border-b border-white/[0.06] bg-white/[0.014]">
-                    {[
-                      'Work order',
-                      'Category',
-                      'Severity',
-                      'Status',
-                      'Assigned crew',
-                      'Reported',
-                      'Priority',
-                      '',
-                    ].map((label) => (
-                      <th
-                        key={label}
-                        className={cn(
-                          'px-3.5 py-2.5 font-mono text-[7.5px] font-medium uppercase tracking-[0.14em] text-slate-600',
-                          label === 'Priority' && 'text-right',
-                        )}
-                      >
-                        {label}
-                      </th>
-                    ))}
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-white/[0.045]">
-                  {pageItems.map((issue) => {
-                    const team = teams.find((entry) => entry.id === issue.assignedTeamId)
-                    const score = priorityScore(issue)
-                    const overdue =
-                      issue.status !== 'Resolved' && ageHours(issue) > issue.estimate.slaHours
-                    return (
-                      <tr
-                        key={issue.id}
-                        onClick={() => setSelectedIssueId(issue.id)}
-                        className="group cursor-pointer transition hover:bg-white/[0.025]"
-                      >
-                        <td className="max-w-[320px] px-3.5 py-2.5">
-                          <div className="flex items-start gap-2.5">
-                            <CategoryIcon category={issue.category} size="sm" className="mt-0.5" />
-                            <div className="min-w-0">
-                              <div className="flex items-center gap-2">
-                                <span className="font-mono text-[8px] uppercase tracking-[0.09em] text-civic-cyan/70">
-                                  {issue.id}
-                                </span>
-                                {issue.source === 'citizen' && (
-                                  <span className="rounded border border-civic-green/15 bg-civic-green/[0.05] px-1 py-0.5 font-mono text-[6.5px] uppercase tracking-[0.08em] text-civic-green/80">
-                                    Citizen
-                                  </span>
-                                )}
-                                {overdue && (
-                                  <span className="rounded border border-civic-rose/15 bg-civic-rose/[0.05] px-1 py-0.5 font-mono text-[6.5px] uppercase tracking-[0.08em] text-civic-rose/80">
-                                    SLA breach
-                                  </span>
-                                )}
-                              </div>
-                              <div className="mt-1 truncate text-[11px] font-medium text-slate-300 group-hover:text-slate-100">
-                                {issue.title}
-                              </div>
-                              <div className="mt-0.5 flex items-center gap-1 text-[8.5px] text-slate-600">
-                                <MapPin className="h-2.5 w-2.5" />
-                                {issue.location.area}
-                                <span className="h-0.5 w-0.5 rounded-full bg-slate-700" />
-                                <span className="truncate">{issue.location.address.split(',')[0]}</span>
-                              </div>
-                            </div>
-                          </div>
-                        </td>
-                        <td className="whitespace-nowrap px-3.5 py-2.5 text-[9.5px] text-slate-500">
-                          {CATEGORY_META[issue.category].label}
-                        </td>
-                        <td className="px-3.5 py-2.5">
-                          <SeverityPill severity={issue.severity} />
-                        </td>
-                        <td className="px-3.5 py-2.5">
-                          <StatusPill status={issue.status} />
-                        </td>
-                        <td className="max-w-[150px] px-3.5 py-2.5">
-                          <div className="truncate text-[9.5px] text-slate-400">
-                            {team?.name ?? 'Unassigned'}
-                          </div>
-                          <div className="mt-0.5 truncate font-mono text-[7.5px] text-slate-600">
-                            {team ? `${team.crewType} · ${team.lead}` : 'Awaiting dispatch'}
-                          </div>
-                        </td>
-                        <td className="whitespace-nowrap px-3.5 py-2.5">
-                          <div className="text-[9.5px] text-slate-400">{formatDate(issue.reportedAt)}</div>
-                          <div className="mt-0.5 font-mono text-[7.5px] text-slate-600">
-                            {relativeTime(issue.reportedAt)}
-                          </div>
-                        </td>
-                        <td className="px-3.5 py-2.5 text-right">
-                          <div className="flex items-center justify-end gap-1.5">
-                            <div className="h-1 w-12 overflow-hidden rounded-full bg-white/[0.06]">
-                              <div
-                                className="h-full rounded-full"
-                                style={{
-                                  width: `${score}%`,
-                                  backgroundColor:
-                                    score >= 75 ? '#FB7185' : score >= 55 ? '#FBBF24' : '#38BDF8',
-                                }}
-                              />
-                            </div>
-                            <span className="num w-5 text-[10px] text-slate-300">{score}</span>
-                          </div>
-                          <div className="mt-1 font-mono text-[7px] text-slate-700">
-                            {formatCurrency(issue.estimate.cost)} · {issue.estimate.hours}h
-                          </div>
-                        </td>
-                        <td className="px-3 py-2.5 text-right">
-                          <Link
-                            to={`/dashboard/reports/${issue.id}`}
-                            onClick={(event) => event.stopPropagation()}
-                            className="focus-ring inline-flex h-7 w-7 items-center justify-center rounded-md text-slate-600 transition hover:bg-white/[0.05] hover:text-civic-cyan"
-                            aria-label={`Open full record for ${issue.id}`}
-                          >
-                            <ArrowRight className="h-3.5 w-3.5" />
-                          </Link>
-                        </td>
-                      </tr>
-                    )
-                  })}
-                </tbody>
-              </table>
+          {filtered.length === 0 ? (
+            <div className="p-8">
+              <EmptyState
+                title="No matching civic reports"
+                description="Try clearing or adjusting your active search and category filters."
+                action={
+                  hasFilters ? (
+                    <Button variant="secondary" size="sm" onClick={clearFilters}>
+                      Clear filters
+                    </Button>
+                  ) : undefined
+                }
+              />
             </div>
+          ) : (
+            <>
+              <div className="hidden overflow-x-auto lg:block">
+                <table className="w-full text-left text-sm">
+                  <thead>
+                    <tr className="border-b border-[#EFEDE7] text-[11px] font-medium uppercase tracking-[0.12em] text-[#78716C]">
+                      <th className="px-6 py-3.5">Signal</th>
+                      <th className="px-4 py-3.5">Location</th>
+                      <th className="px-4 py-3.5">Severity</th>
+                      <th className="px-4 py-3.5">Status</th>
+                      <th className="px-4 py-3.5">Assigned Crew</th>
+                      <th className="px-4 py-3.5 text-right">Priority</th>
+                      <th className="px-6 py-3.5 text-right">Detail</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-[#EFEDE7]">
+                    {pageItems.map((issue) => {
+                      const crew = teams.find(
+                        (t) => t.id === issue.assignedTeamId,
+                      )
+                      return (
+                        <tr
+                          key={issue.id}
+                          onClick={() => setSelectedIssueId(issue.id)}
+                          className="cursor-pointer transition-colors hover:bg-[#FAF9F6]"
+                        >
+                          <td className="px-6 py-4">
+                            <div className="flex items-start gap-3">
+                              <CategoryIcon
+                                category={issue.category}
+                                size="sm"
+                                className="mt-0.5"
+                              />
+                              <div className="min-w-0">
+                                <div className="font-medium text-[#141413]">
+                                  {issue.title}
+                                </div>
+                                <div className="mt-0.5 flex items-center gap-2 text-xs text-[#78716C]">
+                                  <span className="font-mono">{issue.id}</span>
+                                  <span>·</span>
+                                  <span>{relativeTime(issue.reportedAt)}</span>
+                                  <span>·</span>
+                                  <span>
+                                    {formatCurrency(issue.estimate.cost)}
+                                  </span>
+                                </div>
+                              </div>
+                            </div>
+                          </td>
+                          <td className="px-4 py-4">
+                            <div className="text-[#141413]">
+                              {issue.location.area}
+                            </div>
+                            <div className="text-xs text-[#78716C]">
+                              {issue.location.ward}
+                            </div>
+                          </td>
+                          <td className="px-4 py-4">
+                            <SeverityPill severity={issue.severity} />
+                          </td>
+                          <td className="px-4 py-4">
+                            <StatusPill status={issue.status} />
+                          </td>
+                          <td className="px-4 py-4 text-xs text-[#44403C]">
+                            {crew ? (
+                              crew.name
+                            ) : (
+                              <span className="text-[#78716C]">Unassigned</span>
+                            )}
+                          </td>
+                          <td className="px-4 py-4 text-right font-mono text-xs font-semibold text-[#141413]">
+                            {priorityScore(issue)}
+                          </td>
+                          <td
+                            className="px-6 py-4 text-right"
+                            onClick={(e) => e.stopPropagation()}
+                          >
+                            <Link
+                              to={`/dashboard/reports/${issue.id}`}
+                              className="inline-flex items-center gap-1 text-xs font-medium text-[#0D9488] hover:text-[#0F766E]"
+                            >
+                              Open
+                              <ArrowRight className="h-3.5 w-3.5" />
+                            </Link>
+                          </td>
+                        </tr>
+                      )
+                    })}
+                  </tbody>
+                </table>
+              </div>
 
-            <div className="divide-y divide-white/[0.05] lg:hidden">
-              {pageItems.map((issue) => {
-                const team = teams.find((entry) => entry.id === issue.assignedTeamId)
-                return (
-                  <div key={issue.id} className="p-3.5">
-                    <div className="flex items-start justify-between gap-2">
-                      <button
-                        onClick={() => setSelectedIssueId(issue.id)}
-                        className="min-w-0 flex-1 text-left"
-                      >
-                        <div className="flex items-center gap-2">
-                          <span className="font-mono text-[8px] uppercase tracking-[0.09em] text-civic-cyan/70">
-                            {issue.id}
-                          </span>
-                          <SeverityPill severity={issue.severity} />
+              <div className="divide-y divide-[#EFEDE7] lg:hidden">
+                {pageItems.map((issue) => (
+                  <div
+                    key={issue.id}
+                    onClick={() => setSelectedIssueId(issue.id)}
+                    className="cursor-pointer space-y-2.5 p-4 transition-colors hover:bg-[#FAF9F6]"
+                  >
+                    <div className="flex items-start justify-between gap-3">
+                      <div className="flex min-w-0 items-start gap-2.5">
+                        <CategoryIcon category={issue.category} size="sm" />
+                        <div className="min-w-0">
+                          <div className="font-medium text-[#141413]">
+                            {issue.title}
+                          </div>
+                          <div className="mt-0.5 text-xs text-[#78716C]">
+                            {issue.id} · {issue.location.area} ·{' '}
+                            {formatDate(issue.reportedAt)}
+                          </div>
                         </div>
-                        <div className="mt-1.5 text-[12px] font-medium leading-snug text-slate-200">
-                          {issue.title}
-                        </div>
-                        <div className="mt-1 flex flex-wrap items-center gap-1.5 text-[8.5px] text-slate-600">
-                          <MapPin className="h-2.5 w-2.5" />
-                          {issue.location.area} · {CATEGORY_META[issue.category].label} ·{' '}
-                          {relativeTime(issue.reportedAt)}
-                        </div>
-                      </button>
+                      </div>
+                      <SeverityPill severity={issue.severity} />
+                    </div>
+                    <div className="flex items-center justify-between pt-1">
+                      <StatusPill status={issue.status} />
                       <Link
                         to={`/dashboard/reports/${issue.id}`}
-                        className="focus-ring grid h-7 w-7 shrink-0 place-items-center rounded-md text-slate-600 hover:text-civic-cyan"
-                        aria-label={`Open ${issue.id}`}
+                        onClick={(e) => e.stopPropagation()}
+                        className="inline-flex items-center gap-1 text-xs font-medium text-[#0D9488]"
                       >
+                        Work order
                         <ArrowRight className="h-3.5 w-3.5" />
                       </Link>
                     </div>
-                    <div className="mt-2.5 flex items-center justify-between gap-2 border-t border-white/[0.045] pt-2.5">
-                      <div className="flex items-center gap-1.5">
-                        <StatusPill status={issue.status} />
-                        <span className="rounded border border-white/[0.06] px-1.5 py-0.5 font-mono text-[7px] uppercase text-slate-600">
-                          {team?.name ?? 'Unassigned'}
-                        </span>
-                      </div>
-                      <span className="num text-[10px] text-slate-400">
-                        P{priorityScore(issue)}
-                      </span>
-                    </div>
                   </div>
-                )
-              })}
-            </div>
-
-            <div className="flex flex-wrap items-center justify-between gap-3 border-t border-white/[0.06] bg-white/[0.012] px-3.5 py-2.5">
-              <span className="font-mono text-[8px] uppercase tracking-[0.1em] text-slate-600">
-                Page {safePage} of {pageCount} · {filtered.length} work orders
-              </span>
-              <div className="flex items-center gap-1">
-                <IconButton
-                  label="Previous page"
-                  disabled={safePage <= 1}
-                  onClick={() => updateParam('page', String(safePage - 1), '1')}
-                  className="h-7 w-7 disabled:pointer-events-none disabled:opacity-30"
-                >
-                  <ChevronLeft className="h-3.5 w-3.5" />
-                </IconButton>
-                {pageNumbers.map((number) => (
-                  <button
-                    key={number}
-                    onClick={() => updateParam('page', String(number), '1')}
-                    className={cn(
-                      'focus-ring h-7 min-w-[28px] rounded-md px-1.5 font-mono text-[9px] transition',
-                      number === safePage
-                        ? 'border border-civic-cyan/25 bg-civic-cyan/[0.1] text-civic-cyan'
-                        : 'text-slate-600 hover:bg-white/[0.04] hover:text-slate-300',
-                    )}
-                  >
-                    {number}
-                  </button>
                 ))}
-                <IconButton
-                  label="Next page"
-                  disabled={safePage >= pageCount}
-                  onClick={() => updateParam('page', String(safePage + 1), '1')}
-                  className="h-7 w-7 disabled:pointer-events-none disabled:opacity-30"
-                >
-                  <ChevronRight className="h-3.5 w-3.5" />
-                </IconButton>
               </div>
-            </div>
-          </>
-        )}
-      </div>
 
-      <IssueDrawer issue={selectedIssue} onClose={() => setSelectedIssueId(null)} />
+              <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[#EFEDE7] px-6 py-3.5 text-xs text-[#57534E]">
+                <span>
+                  Showing {(safePage - 1) * PAGE_SIZE + 1}–
+                  {Math.min(safePage * PAGE_SIZE, filtered.length)} of{' '}
+                  {formatNumber(filtered.length)} reports
+                </span>
+                <div className="flex items-center gap-2">
+                  <Button
+                    variant="secondary"
+                    size="sm"
+                    disabled={safePage <= 1}
+                    onClick={() => setPage((p) => Math.max(1, p - 1))}
+                  >
+                    <ChevronLeft className="h-3.5 w-3.5" />
+                    Prev
+                  </Button>
+                  <span className="font-mono text-[#141413]">
+                    {safePage} / {totalPages}
+                  </span>
+                  <Button
+                    variant="secondary"
+                    size="sm"
+                    disabled={safePage >= totalPages}
+                    onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
+                  >
+                    Next
+                    <ChevronRight className="h-3.5 w-3.5" />
+                  </Button>
+                </div>
+              </div>
+            </>
+          )}
+        </Panel>
+      </ScrollBlurReveal>
+
+      <IssueDrawer
+        issue={selectedIssue}
+        onClose={() => setSelectedIssueId(null)}
+      />
     </div>
   )
 }

@@ -165,6 +165,8 @@ export async function analyzeWithOptionalBackend(
           suggested_crew: CrewType
           safety_risk: number
           source: 'gemini' | 'demo-rules'
+          model?: string | null
+          notice?: string
         }
         return {
           category: payload.category,
@@ -175,6 +177,8 @@ export async function analyzeWithOptionalBackend(
           suggestedCrew: payload.suggested_crew,
           safetyRisk: payload.safety_risk,
           source: payload.source,
+          model: payload.model,
+          notice: payload.notice,
           imageName: imageFile?.name,
         }
       }

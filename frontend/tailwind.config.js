@@ -1,69 +1,50 @@
 /** @type {import('tailwindcss').Config} */
 export default {
-  content: ['./index.html', './src/**/*.{ts,tsx}'],
+  content: ['./index.html', './src/**/*.{js,ts,jsx,tsx}'],
   theme: {
     extend: {
       colors: {
+        paper: {
+          50: '#FAF9F6',
+          100: '#F6F5F0',
+          200: '#EFEDE7',
+          300: '#E6E4DD',
+        },
         ink: {
-          950: '#080B12',
-          900: '#0A0F18',
-          850: '#0D1420',
-          800: '#111B29',
-          750: '#162233',
-          700: '#1B2A3D',
+          950: '#F6F5F0',
+          900: '#FFFFFF',
+          850: '#FAF9F6',
+          800: '#EFEDE7',
+          700: '#E6E4DD',
+        },
+        charcoal: {
+          950: '#141413',
+          800: '#292524',
+          600: '#57534E',
+          400: '#78716C',
         },
         civic: {
-          cyan: '#38BDF8',
-          indigo: '#818CF8',
-          green: '#34D399',
-          amber: '#FBBF24',
-          rose: '#FB7185',
+          cyan: '#0D9488',
+          teal: '#14B8A6',
+          indigo: '#4F46E5',
+          green: '#059669',
+          amber: '#D97706',
+          rose: '#E11D48',
         },
       },
       fontFamily: {
-        sans: ['Geist', 'Inter', 'system-ui', 'sans-serif'],
-        mono: ['Geist Mono', 'SFMono-Regular', 'Consolas', 'monospace'],
+        sans: ['Inter', 'ui-sans-serif', 'system-ui', 'sans-serif'],
+        display: ['Manrope', 'Inter', 'ui-sans-serif', 'system-ui', 'sans-serif'],
+        mono: ['JetBrains Mono', 'ui-monospace', 'SFMono-Regular', 'monospace'],
       },
       boxShadow: {
-        panel: '0 1px 0 0 rgba(255,255,255,0.03) inset, 0 24px 60px -32px rgba(0,0,0,0.85)',
-        glow: '0 0 0 1px rgba(56,189,248,0.25), 0 0 32px -4px rgba(56,189,248,0.22)',
+        panel: '0 1px 2px rgba(20, 20, 19, 0.04), 0 8px 24px -12px rgba(20, 20, 19, 0.08)',
+        'panel-lg': '0 4px 12px rgba(20, 20, 19, 0.05), 0 20px 44px -16px rgba(20, 20, 19, 0.12)',
+        float: '0 8px 32px -8px rgba(20, 20, 19, 0.12), 0 1px 3px rgba(20, 20, 19, 0.06)',
       },
       backgroundImage: {
-        'panel-sheen':
-          'linear-gradient(180deg, rgba(255,255,255,0.025) 0%, rgba(255,255,255,0) 36%)',
-      },
-      keyframes: {
-        'pulse-ring': {
-          '0%': { transform: 'scale(0.55)', opacity: '0.8' },
-          '80%, 100%': { transform: 'scale(2.1)', opacity: '0' },
-        },
-        'scan-y': {
-          '0%': { transform: 'translateY(-100%)', opacity: '0' },
-          '12%': { opacity: '0.5' },
-          '100%': { transform: 'translateY(700%)', opacity: '0' },
-        },
-        'data-dash': {
-          to: { strokeDashoffset: '-240' },
-        },
-        'slow-spin': {
-          to: { transform: 'rotate(360deg)' },
-        },
-        'float-soft': {
-          '0%, 100%': { transform: 'translateY(0px)' },
-          '50%': { transform: 'translateY(-6px)' },
-        },
-        shimmer: {
-          '0%': { backgroundPosition: '-200% 0' },
-          '100%': { backgroundPosition: '200% 0' },
-        },
-      },
-      animation: {
-        'pulse-ring': 'pulse-ring 2.8s cubic-bezier(0.16, 1, 0.3, 1) infinite',
-        'scan-y': 'scan-y 7s linear infinite',
-        'data-dash': 'data-dash 4s linear infinite',
-        'slow-spin': 'slow-spin 32s linear infinite',
-        'float-soft': 'float-soft 6s ease-in-out infinite',
-        shimmer: 'shimmer 2s linear infinite',
+        'editorial-wash':
+          'radial-gradient(60% 45% at 15% 0%, rgba(13, 148, 136, 0.07), transparent 70%), radial-gradient(50% 40% at 85% 10%, rgba(79, 70, 229, 0.04), transparent 70%)',
       },
     },
   },

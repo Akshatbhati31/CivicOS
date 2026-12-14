@@ -1,31 +1,32 @@
-import { useState } from 'react'
 import { Outlet, useLocation } from 'react-router-dom'
-import { AdminSidebar } from './AdminSidebar'
+import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
 import { AdminTopbar } from './AdminTopbar'
 
 export function AdminLayout() {
-  const [sidebarOpen, setSidebarOpen] = useState(false)
   const location = useLocation()
+  const reducedMotion = useReducedMotion()
 
   return (
-    <div className="min-h-screen bg-ink-950">
-      <div
-        className="pointer-events-none fixed inset-0 z-0 opacity-60"
-        aria-hidden="true"
-        style={{
-          background:
-            'radial-gradient(ellipse 70% 45% at 75% -5%, rgba(27,52,77,0.22), transparent 60%), radial-gradient(ellipse 45% 40% at 15% 105%, rgba(56,189,248,0.035), transparent 65%)',
-        }}
-      />
-      <AdminSidebar open={sidebarOpen} onClose={() => setSidebarOpen(false)} />
-      <div className="relative z-10 min-h-screen lg:pl-[240px]">
-        <AdminTopbar onMenu={() => setSidebarOpen(true)} />
-        <main className="mx-auto w-full max-w-[1680px] px-4 pb-10 pt-5 sm:px-5 lg:px-7">
-          <div key={location.pathname} className="page-enter">
-            <Outlet />
-          </div>
-        </main>
-      </div>
+    <div className="min-h-screen bg-[#F6F5F0] text-[#141413]">
+      <AdminTopbar />
+
+      <main className="relative z-10 mx-auto w-full max-w-[1380px] px-4 pb-20 pt-8 sm:px-6 lg:px-10">
+        {reducedMotion ? (
+          <Outlet />
+        ) : (
+          <AnimatePresence mode="wait">
+            <motion.div
+              key={location.pathname}
+              initial={{ opacity: 0, y: 10, filter: 'blur(4px)' }}
+              animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
+              exit={{ opacity: 0, y: -6, filter: 'blur(3px)' }}
+              transition={{ duration: 0.28, ease: [0.16, 1, 0.3, 1] }}
+            >
+              <Outlet />
+            </motion.div>
+          </AnimatePresence>
+        )}
+      </main>
     </div>
   )
 }

@@ -15,6 +15,7 @@ import {
 } from 'lucide-react'
 import { CATEGORY_META, STATUS_META, STATUS_ORDER, TEAMS } from '@/data/constants'
 import type { CivicIssue, IssueStatus } from '@/data/types'
+import { useAuth } from '@/context/AuthContext'
 import { useCivicData } from '@/context/CivicDataContext'
 import { cn, formatDate, formatCurrency, relativeTime } from '@/lib/utils'
 import { nearbyIssues } from '@/lib/intelligence'
@@ -52,7 +53,10 @@ export function IssueDrawer({
   onClose: () => void
 }) {
   const { issues, updateIssue, assignTeam, notify } = useCivicData()
+  const { user } = useAuth()
   const [teamId, setTeamId] = useState('')
+  const [updating, setUpdating] = useState(false)
+  const actorName = user?.full_name ?? 'Aditya Sharma'
 
   const recommendedTeam = useMemo(() => {
     if (!issue) return ''
@@ -90,35 +94,42 @@ export function IssueDrawer({
   const nextAction = issue ? NEXT_ACTION[issue.status] : undefined
   const currentStep = issue ? STATUS_META[issue.status].step : 0
 
-  const handlePrimary = () => {
-    if (!issue) return
-    if (issue.status === 'Verified') {
-      if (!teamId) {
-        notify({
-          title: 'Select a crew',
-          description: 'A maintenance team is required before dispatch.',
-          tone: 'warning',
-        })
+  const handlePrimary = async () => {
+    if (!issue || updating) return
+    setUpdating(true)
+    try {
+      if (issue.status === 'Verified') {
+        if (!teamId) {
+          notify({
+            title: 'Select a crew',
+            description: 'A maintenance team is required before dispatch.',
+            tone: 'warning',
+          })
+          return
+        }
+        await assignTeam(issue.id, teamId, actorName)
         return
       }
-      assignTeam(issue.id, teamId)
-      return
+      if (!nextAction) return
+      const ok = await updateIssue(
+        issue.id,
+        { status: nextAction.next },
+        {
+          author: actorName,
+          message: nextAction.message,
+          kind: 'status',
+        },
+      )
+      if (ok) {
+        notify({
+          title: `Status updated to ${nextAction.next}`,
+          description: `${issue.id} work order was updated.`,
+          tone: nextAction.next === 'Resolved' ? 'success' : 'info',
+        })
+      }
+    } finally {
+      setUpdating(false)
     }
-    if (!nextAction) return
-    updateIssue(
-      issue.id,
-      { status: nextAction.next },
-      {
-        author: 'Aditya Sharma',
-        message: nextAction.message,
-        kind: 'status',
-      },
-    )
-    notify({
-      title: `Status updated to ${nextAction.next}`,
-      description: `${issue.id} work order was updated.`,
-      tone: nextAction.next === 'Resolved' ? 'success' : 'info',
-    })
   }
 
   return (
@@ -132,7 +143,7 @@ export function IssueDrawer({
           transition={{ duration: 0.18 }}
         >
           <div
-            className="absolute inset-0 bg-[#020509]/55 backdrop-blur-[1.5px]"
+            className="absolute inset-0 bg-[#141413]/25 backdrop-blur-[2px]"
             onClick={onClose}
             aria-hidden="true"
           />
@@ -140,25 +151,25 @@ export function IssueDrawer({
             role="dialog"
             aria-modal="true"
             aria-label={`Issue ${issue.id}`}
-            className="absolute inset-y-0 right-0 flex w-full max-w-[480px] flex-col border-l border-white/[0.09] bg-[#0a111b]/98 shadow-[-30px_0_100px_rgba(0,0,0,0.55)]"
+            className="absolute inset-y-0 right-0 flex w-full max-w-[480px] flex-col border-l border-[#E6E4DD] bg-white text-[#141413] shadow-[-20px_0_60px_rgba(20,20,19,0.14)]"
             initial={{ x: 40, opacity: 0.7 }}
             animate={{ x: 0, opacity: 1 }}
             exit={{ x: 30, opacity: 0 }}
             transition={{ duration: 0.25, ease: [0.16, 1, 0.3, 1] }}
           >
-            <div className="flex shrink-0 items-center justify-between border-b border-white/[0.065] px-5 py-3">
-              <div className="flex items-center gap-2">
-                <span className="font-mono text-[9px] uppercase tracking-[0.12em] text-civic-cyan/80">
+            <div className="flex shrink-0 items-center justify-between border-b border-[#EFEDE7] px-5 py-3.5">
+              <div className="flex items-center gap-2.5">
+                <span className="font-mono text-[12px] font-semibold uppercase tracking-[0.08em] text-[#0D9488]">
                   {issue.id}
                 </span>
-                <span className="h-2.5 w-px bg-white/10" />
-                <span className="text-[9px] text-slate-600">
+                <span className="h-3 w-px bg-[#E6E4DD]" />
+                <span className="text-[12px] text-[#78716C]">
                   Updated {relativeTime(issue.updatedAt)}
                 </span>
               </div>
               <button
                 onClick={onClose}
-                className="grid h-7 w-7 place-items-center rounded-md text-slate-500 transition hover:bg-white/[0.05] hover:text-slate-200"
+                className="grid h-8 w-8 place-items-center rounded-full text-[#78716C] transition hover:bg-[#EFEDE7] hover:text-[#141413]"
                 aria-label="Close issue panel"
               >
                 <X className="h-4 w-4" />
@@ -166,30 +177,30 @@ export function IssueDrawer({
             </div>
 
             <div className="min-h-0 flex-1 overflow-y-auto">
-              <div className="border-b border-white/[0.06] px-5 py-4">
-                <div className="mb-3 flex items-center gap-2">
+              <div className="border-b border-white/[0.07] px-5 py-4">
+                <div className="mb-3 flex flex-wrap items-center gap-2">
                   <SeverityPill severity={issue.severity} />
                   <StatusPill status={issue.status} />
-                  <span className="ml-auto flex items-center gap-1.5 font-mono text-[8px] uppercase tracking-[0.09em] text-slate-600">
-                    <CalendarClock className="h-3 w-3" />
+                  <span className="ml-auto flex items-center gap-1.5 font-mono text-[11px] text-slate-400">
+                    <CalendarClock className="h-3.5 w-3.5" />
                     {formatDate(issue.reportedAt, true)}
                   </span>
                 </div>
                 <div className="flex items-start gap-3">
                   <CategoryIcon category={issue.category} />
                   <div>
-                    <h2 className="text-[18px] font-medium leading-snug tracking-[-0.025em] text-slate-100">
+                    <h2 className="font-display text-[19px] font-semibold leading-snug tracking-[-0.02em] text-white">
                       {issue.title}
                     </h2>
-                    <div className="mt-1.5 flex items-center gap-1.5 text-[10.5px] text-slate-500">
-                      <MapPin className="h-3 w-3" />
+                    <div className="mt-1.5 flex items-center gap-1.5 text-[12.5px] text-slate-400">
+                      <MapPin className="h-3.5 w-3.5" />
                       {issue.location.address}
                     </div>
                   </div>
                 </div>
               </div>
 
-              <div className="border-b border-white/[0.06] p-4">
+              <div className="border-b border-white/[0.07] p-4">
                 <FieldCapture
                   issue={issue}
                   mode="analysis"
@@ -197,47 +208,47 @@ export function IssueDrawer({
                 />
               </div>
 
-              <div className="border-b border-white/[0.06] px-5 py-4">
-                <div className="mb-2 flex items-center justify-between">
-                  <div className="flex items-center gap-1.5">
-                    <Sparkles className="h-3.5 w-3.5 text-civic-cyan" />
-                    <span className="text-[10px] font-medium uppercase tracking-[0.12em] text-slate-400">
+              <div className="border-b border-white/[0.07] px-5 py-4">
+                <div className="mb-2.5 flex items-center justify-between">
+                  <div className="flex items-center gap-2">
+                    <Sparkles className="h-4 w-4 text-civic-cyan" />
+                    <span className="text-[13px] font-semibold uppercase tracking-[0.08em] text-slate-200">
                       AI assessment
                     </span>
                   </div>
-                  <span className="rounded border border-civic-amber/15 bg-civic-amber/[0.05] px-1.5 py-0.5 font-mono text-[7px] uppercase tracking-[0.1em] text-civic-amber/70">
-                    Simulated · verify
+                  <span className="rounded-md border border-civic-amber/25 bg-civic-amber/[0.08] px-2 py-0.5 font-mono text-[11px] font-medium uppercase tracking-[0.06em] text-civic-amber">
+                    Verify
                   </span>
                 </div>
-                <p className="text-[11px] leading-[1.7] text-slate-400">{issue.ai.analysis}</p>
-                <div className="mt-3 grid grid-cols-3 gap-2">
-                  <div className="rounded-md border border-white/[0.06] bg-white/[0.018] p-2">
-                    <div className="label text-[8px]">Severity</div>
-                    <div className="num mt-1 text-[14px] text-slate-200">
+                <p className="text-[14px] leading-[1.65] text-slate-300">{issue.ai.analysis}</p>
+                <div className="mt-3.5 grid grid-cols-3 gap-2.5">
+                  <div className="rounded-xl border border-white/[0.08] bg-white/[0.025] p-3">
+                    <div className="label text-[11px]">Severity</div>
+                    <div className="num mt-1.5 text-[20px] font-bold text-white">
                       {issue.ai.severityScore}
-                      <span className="text-[8px] text-slate-600">/100</span>
+                      <span className="text-[12px] font-normal text-slate-400">/100</span>
                     </div>
                   </div>
-                  <div className="rounded-md border border-white/[0.06] bg-white/[0.018] p-2">
-                    <div className="label text-[8px]">Confidence</div>
-                    <div className="num mt-1 text-[14px] text-slate-200">{issue.ai.confidence}%</div>
+                  <div className="rounded-xl border border-white/[0.08] bg-white/[0.025] p-3">
+                    <div className="label text-[11px]">Confidence</div>
+                    <div className="num mt-1.5 text-[20px] font-bold text-white">{issue.ai.confidence}%</div>
                   </div>
-                  <div className="rounded-md border border-white/[0.06] bg-white/[0.018] p-2">
-                    <div className="label text-[8px]">Impact</div>
-                    <div className="num mt-1 text-[14px] text-slate-200">
+                  <div className="rounded-xl border border-white/[0.08] bg-white/[0.025] p-3">
+                    <div className="label text-[11px]">Impact</div>
+                    <div className="num mt-1.5 text-[20px] font-bold text-white">
                       {issue.impact.affectedPeople > 1000
                         ? `${(issue.impact.affectedPeople / 1000).toFixed(1)}k`
                         : issue.impact.affectedPeople}
                     </div>
                   </div>
                 </div>
-                <p className="mt-2 text-[9.5px] leading-relaxed text-slate-600">{issue.description}</p>
+                <p className="mt-3 text-[12.5px] leading-relaxed text-slate-400">{issue.description}</p>
               </div>
 
-              <div className="border-b border-white/[0.06] px-5 py-4">
-                <div className="mb-3 flex items-center justify-between">
+              <div className="border-b border-white/[0.07] px-5 py-4">
+                <div className="mb-3.5 flex items-center justify-between">
                   <span className="label">Work order</span>
-                  <span className="num text-[10px] text-slate-400">
+                  <span className="num text-[13px] font-semibold text-slate-200">
                     {formatCurrency(issue.estimate.cost)} est. · {issue.estimate.hours}h
                   </span>
                 </div>
@@ -248,22 +259,22 @@ export function IssueDrawer({
                       <div className="flex flex-col items-center gap-1.5">
                         <span
                           className={cn(
-                            'grid h-4 w-4 place-items-center rounded-full border text-[7px]',
+                            'grid h-5 w-5 place-items-center rounded-full border text-[11px] font-semibold',
                             index + 1 <= currentStep
-                              ? 'border-civic-cyan/45 bg-civic-cyan/15 text-civic-cyan'
-                              : 'border-white/[0.08] bg-white/[0.02] text-slate-700',
+                              ? 'border-civic-cyan/50 bg-civic-cyan/20 text-civic-cyan'
+                              : 'border-white/[0.1] bg-white/[0.03] text-slate-500',
                           )}
                         >
                           {index + 1 < currentStep ? (
-                            <CheckCircle2 className="h-2.5 w-2.5" />
+                            <CheckCircle2 className="h-3 w-3" />
                           ) : (
                             index + 1
                           )}
                         </span>
                         <span
                           className={cn(
-                            'whitespace-nowrap font-mono text-[6.5px] uppercase tracking-[0.05em]',
-                            index + 1 <= currentStep ? 'text-slate-400' : 'text-slate-700',
+                            'whitespace-nowrap font-mono text-[10.5px] uppercase tracking-[0.03em]',
+                            index + 1 <= currentStep ? 'text-slate-200' : 'text-slate-500',
                           )}
                         >
                           {status}
@@ -272,8 +283,8 @@ export function IssueDrawer({
                       {index < STATUS_ORDER.length - 1 && (
                         <span
                           className={cn(
-                            'mb-4 h-px flex-1',
-                            index + 1 < currentStep ? 'bg-civic-cyan/30' : 'bg-white/[0.06]',
+                            'mb-5 h-px flex-1',
+                            index + 1 < currentStep ? 'bg-civic-cyan/40' : 'bg-white/[0.08]',
                           )}
                         />
                       )}
@@ -281,9 +292,9 @@ export function IssueDrawer({
                   ))}
                 </div>
 
-                <div className="grid grid-cols-2 gap-2">
+                <div className="grid grid-cols-2 gap-3">
                   <label className="block">
-                    <span className="mb-1.5 block font-mono text-[7.5px] uppercase tracking-[0.1em] text-slate-600">
+                    <span className="mb-1.5 block font-mono text-[11px] uppercase tracking-[0.08em] text-slate-400">
                       Assigned crew
                     </span>
                     <select
@@ -291,10 +302,10 @@ export function IssueDrawer({
                       onChange={(event) => {
                         setTeamId(event.target.value)
                         if (event.target.value && issue.status !== 'Resolved') {
-                          assignTeam(issue.id, event.target.value)
+                          void assignTeam(issue.id, event.target.value, actorName)
                         }
                       }}
-                      className="civic-select h-8 py-0 text-[10px]"
+                      className="civic-select h-9 py-0 text-[13px]"
                       aria-label="Assign maintenance team"
                     >
                       <option value="">Unassigned</option>
@@ -306,57 +317,57 @@ export function IssueDrawer({
                     </select>
                   </label>
                   <div>
-                    <span className="mb-1.5 block font-mono text-[7.5px] uppercase tracking-[0.1em] text-slate-600">
+                    <span className="mb-1.5 block font-mono text-[11px] uppercase tracking-[0.08em] text-slate-400">
                       Estimated cost
                     </span>
-                    <div className="flex h-8 items-center rounded-md border border-white/[0.06] bg-white/[0.02] px-2.5">
-                      <span className="num text-[11px] text-slate-300">
+                    <div className="flex h-9 items-center rounded-xl border border-white/[0.08] bg-white/[0.025] px-3">
+                      <span className="num text-[14px] font-semibold text-white">
                         {formatCurrency(issue.estimate.cost)}
                       </span>
                     </div>
                   </div>
                 </div>
                 {assignedTeam && (
-                  <div className="mt-2.5 flex items-center gap-2 rounded-md border border-white/[0.06] bg-white/[0.015] px-2.5 py-2">
-                    <Users className="h-3 w-3 text-civic-indigo" />
-                    <span className="text-[9.5px] text-slate-400">
-                      {assignedTeam.name} · lead {assignedTeam.lead} · {assignedTeam.shift}
+                  <div className="mt-3 flex items-center gap-2 rounded-xl border border-white/[0.08] bg-white/[0.02] px-3 py-2.5">
+                    <Users className="h-4 w-4 text-civic-indigo" />
+                    <span className="text-[12.5px] text-slate-300">
+                      {assignedTeam.name} · {assignedTeam.lead}
                     </span>
-                    <span className="ml-auto font-mono text-[7.5px] text-slate-600">
+                    <span className="ml-auto font-mono text-[11.5px] text-slate-400">
                       {assignedTeam.utilization}% load
                     </span>
                   </div>
                 )}
               </div>
 
-              <div className="border-b border-white/[0.06] px-5 py-4">
+              <div className="border-b border-white/[0.07] px-5 py-4">
                 <div className="mb-3 flex items-center justify-between">
                   <span className="label">Linked intelligence</span>
                   <Link
                     to={`/dashboard/intelligence?area=${encodeURIComponent(issue.location.area)}`}
-                    className="flex items-center gap-1 text-[9px] text-civic-cyan/70 hover:text-civic-cyan"
+                    className="flex items-center gap-1 text-[12.5px] font-medium text-civic-cyan hover:text-white"
                     onClick={onClose}
                   >
-                    Open city brain <ArrowRight className="h-2.5 w-2.5" />
+                    Open city brain <ArrowRight className="h-3.5 w-3.5" />
                   </Link>
                 </div>
-                <div className="rounded-md border border-civic-cyan/[0.11] bg-civic-cyan/[0.025] p-3">
-                  <div className="flex items-start gap-2">
-                    <BrainCircuit className="mt-0.5 h-3.5 w-3.5 shrink-0 text-civic-cyan/80" />
-                    <p className="text-[10px] leading-relaxed text-slate-400">
+                <div className="rounded-xl border border-civic-cyan/20 bg-civic-cyan/[0.04] p-3.5">
+                  <div className="flex items-start gap-2.5">
+                    <BrainCircuit className="mt-0.5 h-4 w-4 shrink-0 text-civic-cyan" />
+                    <p className="text-[13px] leading-relaxed text-slate-300">
                       {related.length
-                        ? `${related.length} related ${CATEGORY_META[issue.category].label.toLowerCase()} signal${related.length > 1 ? 's were' : ' was'} detected within the same operational cluster. This report may share an underlying infrastructure cause.`
-                        : 'No spatially linked reports found inside the current 30-day window. This is currently treated as an isolated defect.'}
+                        ? `${related.length} related ${CATEGORY_META[issue.category].label.toLowerCase()} signal${related.length > 1 ? 's were' : ' was'} detected within the same operational cluster.`
+                        : 'No spatially linked reports found inside the current 30-day window.'}
                     </p>
                   </div>
                   {related.length > 0 && (
-                    <div className="mt-2.5 flex flex-wrap gap-1.5">
+                    <div className="mt-3 flex flex-wrap gap-1.5">
                       {related.map((item) => (
                         <Link
                           key={item.id}
                           to={`/dashboard/reports/${item.id}`}
                           onClick={onClose}
-                          className="rounded border border-white/[0.07] bg-white/[0.025] px-1.5 py-1 font-mono text-[7.5px] text-slate-500 transition hover:border-civic-cyan/20 hover:text-slate-300"
+                          className="rounded-md border border-white/[0.1] bg-white/[0.03] px-2 py-1 font-mono text-[11px] text-slate-300 transition hover:border-civic-cyan/30 hover:text-civic-cyan"
                         >
                           {item.id}
                         </Link>
@@ -369,44 +380,44 @@ export function IssueDrawer({
               <div className="px-5 py-4">
                 <div className="mb-3 flex items-center justify-between">
                   <span className="label">Activity timeline</span>
-                  <span className="font-mono text-[8px] text-slate-600">
+                  <span className="font-mono text-[11.5px] text-slate-400">
                     {issue.notes.length} events
                   </span>
                 </div>
-                <div className="space-y-3">
+                <div className="space-y-3.5">
                   {[...issue.notes].reverse().slice(0, 4).map((note, index) => (
-                    <div key={note.id} className="relative flex gap-2.5">
+                    <div key={note.id} className="relative flex gap-3">
                       {index < Math.min(issue.notes.length, 4) - 1 && (
-                        <span className="absolute left-[9px] top-5 h-[calc(100%+12px)] w-px bg-white/[0.055]" />
+                        <span className="absolute left-[11px] top-6 h-[calc(100%+12px)] w-px bg-white/[0.07]" />
                       )}
                       <span
                         className={cn(
-                          'relative z-10 grid h-[19px] w-[19px] shrink-0 place-items-center rounded-full border',
+                          'relative z-10 grid h-6 w-6 shrink-0 place-items-center rounded-full border',
                           note.kind === 'ai'
-                            ? 'border-civic-cyan/20 bg-civic-cyan/[0.07] text-civic-cyan'
-                            : 'border-white/[0.08] bg-white/[0.025] text-slate-500',
+                            ? 'border-civic-cyan/30 bg-civic-cyan/[0.1] text-civic-cyan'
+                            : 'border-white/[0.1] bg-white/[0.03] text-slate-400',
                         )}
                       >
                         {note.kind === 'ai' ? (
-                          <Sparkles className="h-2.5 w-2.5" />
+                          <Sparkles className="h-3 w-3" />
                         ) : note.kind === 'assignment' ? (
-                          <Users className="h-2.5 w-2.5" />
+                          <Users className="h-3 w-3" />
                         ) : note.kind === 'status' ? (
-                          <CheckCircle2 className="h-2.5 w-2.5" />
+                          <CheckCircle2 className="h-3 w-3" />
                         ) : (
-                          <UserRound className="h-2.5 w-2.5" />
+                          <UserRound className="h-3 w-3" />
                         )}
                       </span>
                       <div className="min-w-0 flex-1 pb-1">
                         <div className="flex items-center justify-between gap-2">
-                          <span className="text-[9.5px] font-medium text-slate-400">
+                          <span className="text-[13px] font-medium text-slate-200">
                             {note.author}
                           </span>
-                          <span className="shrink-0 font-mono text-[7px] text-slate-700">
+                          <span className="shrink-0 font-mono text-[11px] text-slate-500">
                             {relativeTime(note.createdAt)}
                           </span>
                         </div>
-                        <p className="mt-0.5 text-[9.5px] leading-relaxed text-slate-600">
+                        <p className="mt-0.5 text-[12.5px] leading-relaxed text-slate-400">
                           {note.message}
                         </p>
                       </div>
@@ -416,16 +427,16 @@ export function IssueDrawer({
               </div>
             </div>
 
-            <div className="shrink-0 border-t border-white/[0.07] bg-[#0a111b] p-3.5">
-              <div className="mb-2 flex items-center justify-between">
-                <div className="flex items-center gap-1.5 text-[8.5px] text-slate-600">
-                  <Clock3 className="h-3 w-3" />
+            <div className="shrink-0 border-t border-[#EFEDE7] bg-[#FAF9F6] p-4">
+              <div className="mb-2.5 flex items-center justify-between">
+                <div className="flex items-center gap-1.5 text-[12px] text-[#78716C]">
+                  <Clock3 className="h-3.5 w-3.5" />
                   SLA window {issue.estimate.slaHours}h
                 </div>
                 <MeterBar
                   value={issue.severity === 'critical' ? 82 : issue.severity === 'high' ? 61 : 34}
-                  color={issue.severity === 'critical' ? '#FB7185' : '#38BDF8'}
-                  className="w-28"
+                  color={issue.severity === 'critical' ? '#E11D48' : '#0D9488'}
+                  className="w-32"
                 />
               </div>
               <div className="flex items-center gap-2">
@@ -439,7 +450,12 @@ export function IssueDrawer({
                   </Button>
                 </Link>
                 {nextAction || issue.status === 'Verified' ? (
-                  <Button variant="primary" className="flex-1" onClick={handlePrimary}>
+                  <Button
+                    variant="primary"
+                    className="flex-1"
+                    loading={updating}
+                    onClick={() => void handlePrimary()}
+                  >
                     {issue.status === 'Verified' ? 'Dispatch crew' : nextAction?.label}
                   </Button>
                 ) : (

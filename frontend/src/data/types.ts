@@ -51,6 +51,8 @@ export interface IssueNote {
 
 export interface CivicIssue {
   id: string
+  backendId?: string
+  isBackend?: boolean
   title: string
   description: string
   category: IssueCategory
@@ -255,5 +257,168 @@ export interface AiClassification {
   suggestedCrew: CrewType
   safetyRisk: number
   source: 'demo-rules' | 'gemini'
+  model?: string | null
+  notice?: string
   imageName?: string
+}
+
+export type UserRole = 'citizen' | 'operator' | 'admin'
+
+export interface BackendUser {
+  id: string
+  email: string
+  full_name: string
+  role: UserRole
+  is_active: boolean
+  created_at: string
+  updated_at: string
+}
+
+export interface AuthTokenResponse {
+  access_token: string
+  token_type: 'bearer'
+  expires_in: number
+  user: BackendUser
+}
+
+export interface UserPageResponse {
+  items: BackendUser[]
+  total: number
+  page: number
+  page_size: number
+  pages: number
+}
+
+export interface BackendHealthResponse {
+  status: 'ok' | 'degraded'
+  service: string
+  version: string
+  demoMode: boolean
+  optimizer: string
+  ai: {
+    provider: string
+    configured: boolean
+    model: string | null
+    fallback: string
+  }
+  database: {
+    provider: string
+    configured: boolean
+    status: string
+    detail: string
+  }
+  auth: {
+    provider: string
+    configured: boolean
+    algorithm: string
+    access_token_expire_minutes: number
+    detail: string
+  }
+  timestamp: string
+}
+
+export interface IntegrationStatusResponse {
+  gemini: {
+    configured: boolean
+    provider: string
+    model: string | null
+    fallback: string
+    source_labels: string[]
+  }
+  database: {
+    provider: string
+    configured: boolean
+    status: string
+    detail: string
+  }
+  auth: {
+    provider: string
+    configured: boolean
+    algorithm: string
+    access_token_expire_minutes: number
+    detail: string
+  }
+  optimizer: {
+    solver: string
+    time_limit_seconds: number
+    max_issues: number
+  }
+}
+
+export interface BackendComplaintRead {
+  id: string
+  reference_code: string
+  title: string
+  description: string
+  category: IssueCategory
+  severity: Severity
+  status: IssueStatus
+  priority_score: number
+  safety_risk: number
+  affected_people: number
+  estimated_cost: number
+  estimated_hours: number
+  sla_hours: number
+  crew_type: CrewType
+  ai_metadata: Record<string, unknown> | null
+  reporter: {
+    id: string
+    email: string
+    full_name: string
+    role: UserRole
+  } | null
+  location: {
+    id: string
+    area: string
+    address: string
+    ward: string | null
+    latitude: number | null
+    longitude: number | null
+    created_at: string
+  }
+  assigned_team: {
+    id: string
+    code: string
+    name: string
+    crew_type: CrewType
+    status: 'Available' | 'On assignment' | 'Off shift'
+    capacity_hours_per_shift: number
+    is_active: boolean
+    created_at: string
+  } | null
+  images: Array<{
+    id: string
+    url: string
+    storage_key: string | null
+    caption: string | null
+    mime_type: string | null
+    width: number | null
+    height: number | null
+    size_bytes: number | null
+    created_at: string
+  }>
+  status_history: Array<{
+    id: string
+    status: IssueStatus
+    previous_status: IssueStatus | null
+    note: string | null
+    changed_by: {
+      id: string
+      email: string
+      full_name: string
+      role: UserRole
+    } | null
+    changed_at: string
+  }>
+  reported_at: string
+  updated_at: string
+  resolved_at: string | null
+}
+
+export interface ComplaintPageResponse {
+  items: BackendComplaintRead[]
+  total: number
+  page: number
+  page_size: number
+  pages: number
 }

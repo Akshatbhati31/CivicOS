@@ -28,14 +28,14 @@ export function CitySignalVisual() {
             <span className="h-1.5 w-1.5 rounded-full bg-white/10" />
             <span className="h-1.5 w-1.5 rounded-full bg-white/10" />
           </span>
-          <span className="ml-1 font-mono text-[8px] uppercase tracking-[0.16em] text-slate-500">
-            Urban digital twin <span className="text-slate-700">/</span> BLR-01
+          <span className="ml-1 font-mono text-[11px] uppercase tracking-[0.1em] text-slate-400">
+            Urban digital twin <span className="text-slate-600">/</span> BLR-01
           </span>
         </div>
-        <span className="flex items-center gap-1.5 rounded border border-civic-green/15 bg-civic-green/[0.05] px-1.5 py-0.5 font-mono text-[7px] uppercase tracking-[0.1em] text-civic-green/80">
-          <span className="relative flex h-1 w-1">
+        <span className="flex items-center gap-1.5 rounded border border-civic-green/25 bg-civic-green/[0.08] px-2 py-0.5 font-mono text-[11px] uppercase tracking-[0.07em] text-civic-green">
+          <span className="relative flex h-1.5 w-1.5">
             <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-civic-green/70" />
-            <span className="relative inline-flex h-1 w-1 rounded-full bg-civic-green" />
+            <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-civic-green" />
           </span>
           Simulation live
         </span>
@@ -49,12 +49,12 @@ export function CitySignalVisual() {
               'radial-gradient(circle at 50% 44%, rgba(56,189,248,0.085), transparent 35%), radial-gradient(circle at 82% 18%, rgba(129,140,248,0.07), transparent 28%), radial-gradient(circle at 20% 86%, rgba(56,189,248,0.04), transparent 26%)',
           }}
         />
-        <div className="absolute left-3 top-3 font-mono text-[7px] uppercase leading-[1.9] tracking-[0.12em] text-slate-700">
+        <div className="absolute left-3.5 top-3 font-mono text-[11px] uppercase leading-[1.6] tracking-[0.08em] text-slate-400">
           <div>12°58′N / 77°37′E</div>
           <div>GRID SECTOR · 04</div>
         </div>
-        <div className="absolute right-3 top-3 flex items-center gap-1.5 font-mono text-[7px] uppercase tracking-[0.12em] text-slate-600">
-          <Radio className="h-2.5 w-2.5 text-civic-cyan/70" />
+        <div className="absolute right-3.5 top-3 flex items-center gap-1.5 font-mono text-[11px] uppercase tracking-[0.08em] text-slate-300">
+          <Radio className="h-3 w-3 text-civic-cyan" />
           Uplink 99.98%
         </div>
 
@@ -209,10 +209,10 @@ export function CitySignalVisual() {
               <text
                 x={node.x + 12}
                 y={node.y - 9}
-                fill="#64748B"
-                fontFamily="Geist Mono, monospace"
-                fontSize="7"
-                letterSpacing="1.3"
+                fill="#94A3B8"
+                fontFamily="JetBrains Mono, monospace"
+                fontSize="10"
+                letterSpacing="1.2"
               >
                 {node.label}
               </text>
@@ -239,12 +239,12 @@ export function CitySignalVisual() {
           </circle>
           <text
             x="310"
-            y="322"
+            y="324"
             textAnchor="middle"
-            fill="#94A3B8"
-            fontFamily="Geist Mono, monospace"
-            fontSize="7.5"
-            letterSpacing="2.4"
+            fill="#CBD5E1"
+            fontFamily="JetBrains Mono, monospace"
+            fontSize="11"
+            letterSpacing="2.2"
           >
             CIVIC CORE
           </text>
@@ -256,25 +256,25 @@ export function CitySignalVisual() {
           </g>
         </svg>
 
-        <div className="absolute bottom-[22%] left-4 w-[223px] rounded-lg border border-white/[0.1] bg-[#0A1420]/92 p-3 shadow-[0_20px_50px_rgba(0,0,0,0.5)] backdrop-blur-xl sm:left-5">
+        <div className="absolute bottom-[22%] left-4 w-[248px] rounded-xl border border-white/[0.12] bg-[#0A1420]/94 p-3.5 shadow-[0_20px_50px_rgba(0,0,0,0.55)] backdrop-blur-xl sm:left-5">
           <div className="flex items-center justify-between">
-            <span className="font-mono text-[7px] uppercase tracking-[0.14em] text-civic-cyan/70">
+            <span className="font-mono text-[11px] uppercase tracking-[0.09em] text-civic-cyan">
               Recurring cluster
             </span>
-            <span className="flex items-center gap-1 font-mono text-[7px] text-civic-rose/80">
-              <ArrowUpRight className="h-2.5 w-2.5" />
+            <span className="flex items-center gap-1 font-mono text-[11px] text-civic-rose">
+              <ArrowUpRight className="h-3 w-3" />
               18%
             </span>
           </div>
-          <div className="mt-2 flex items-center gap-2">
-            <span className="relative grid h-7 w-7 shrink-0 place-items-center rounded border border-civic-cyan/20 bg-civic-cyan/[0.07]">
-              <span className="h-1.5 w-1.5 rounded-full bg-civic-cyan shadow-[0_0_9px_rgba(56,189,248,0.8)]" />
-              <span className="absolute inset-0 animate-ping rounded border border-civic-cyan/20" />
+          <div className="mt-2.5 flex items-center gap-2.5">
+            <span className="relative grid h-8 w-8 shrink-0 place-items-center rounded-md border border-civic-cyan/25 bg-civic-cyan/[0.09]">
+              <span className="h-2 w-2 rounded-full bg-civic-cyan shadow-[0_0_9px_rgba(34,211,238,0.85)]" />
+              <span className="absolute inset-0 animate-ping rounded-md border border-civic-cyan/25" />
             </span>
             <div>
-              <div className="text-[10.5px] font-medium text-slate-200">Sector 12 · Road grid</div>
-              <div className="mt-0.5 font-mono text-[7.5px] text-slate-500">
-                7 linked reports · 480m radius
+              <div className="text-[13px] font-medium text-white">Sector 12 · Road grid</div>
+              <div className="mt-0.5 font-mono text-[11px] text-slate-400">
+                7 linked · 480m radius
               </div>
             </div>
           </div>
@@ -285,40 +285,40 @@ export function CitySignalVisual() {
                 className="flex-1 rounded-t-[1px]"
                 style={{
                   height: `${height}%`,
-                  background: index > 9 ? '#FB7185' : '#38BDF8',
-                  opacity: 0.3 + index * 0.045,
+                  background: index > 9 ? '#FB7185' : '#22D3EE',
+                  opacity: 0.34 + index * 0.045,
                 }}
               />
             ))}
           </div>
         </div>
 
-        <div className="absolute bottom-[9%] right-4 rounded-md border border-white/[0.08] bg-[#09121c]/86 px-2.5 py-1.5 backdrop-blur-xl sm:right-5">
-          <div className="flex items-center gap-1.5 font-mono text-[7px] uppercase tracking-[0.1em] text-slate-500">
-            <Activity className="h-2.5 w-2.5 text-civic-green" />
+        <div className="absolute bottom-[9%] right-4 rounded-xl border border-white/[0.1] bg-[#09121c]/90 px-3.5 py-2 backdrop-blur-xl sm:right-5">
+          <div className="flex items-center gap-1.5 font-mono text-[11px] uppercase tracking-[0.07em] text-slate-400">
+            <Activity className="h-3 w-3 text-civic-green" />
             Model confidence
           </div>
           <div className="mt-1 flex items-baseline gap-1">
-            <span className="num text-[17px] font-medium text-slate-100">94.2</span>
-            <span className="font-mono text-[8px] text-slate-600">%</span>
+            <span className="num text-[22px] font-bold text-white">94.2</span>
+            <span className="font-mono text-[11px] text-slate-400">%</span>
           </div>
         </div>
 
         <div className="absolute right-4 top-[23%] flex items-center gap-2 sm:right-5">
-          <span className="h-px w-9 bg-gradient-to-r from-transparent to-civic-rose/40" />
-          <span className="rounded border border-civic-rose/20 bg-[#0b1420]/80 px-1.5 py-1 font-mono text-[6.5px] uppercase tracking-[0.12em] text-civic-rose/75 backdrop-blur">
+          <span className="h-px w-8 bg-gradient-to-r from-transparent to-civic-rose/50" />
+          <span className="rounded-md border border-civic-rose/25 bg-[#0b1420]/85 px-2.5 py-1 font-mono text-[11px] uppercase tracking-[0.07em] text-civic-rose backdrop-blur">
             Water loss · +18%
           </span>
         </div>
       </div>
 
-      <div className="flex h-9 items-center justify-between border-t border-white/[0.065] px-3.5">
-        <div className="flex items-center gap-3 font-mono text-[7px] uppercase tracking-[0.1em] text-slate-600">
-          <span className="text-civic-cyan/60">VISION · ONLINE</span>
+      <div className="flex h-10 items-center justify-between border-t border-white/[0.07] px-4">
+        <div className="flex items-center gap-3 font-mono text-[11px] uppercase tracking-[0.07em] text-slate-400">
+          <span className="text-civic-cyan">VISION · ONLINE</span>
           <span>GEO · SYNCED</span>
           <span className="hidden sm:inline">OPTIMIZER · READY</span>
         </div>
-        <span className="font-mono text-[7px] uppercase tracking-[0.12em] text-slate-700">
+        <span className="font-mono text-[11px] uppercase tracking-[0.08em] text-slate-500">
           8 nodes / 6 signals
         </span>
       </div>

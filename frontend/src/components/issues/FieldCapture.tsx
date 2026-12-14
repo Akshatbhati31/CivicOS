@@ -36,12 +36,12 @@ export function FieldCapture({
         loading="lazy"
       />
       <div className="absolute inset-0 bg-gradient-to-t from-[#04070b]/75 via-transparent to-[#04070b]/35" />
-      <div className="absolute left-2 top-2 flex items-center gap-1.5">
-        <span className="rounded border border-white/[0.12] bg-black/40 px-1.5 py-0.5 font-mono text-[7px] uppercase tracking-[0.12em] text-slate-300 backdrop-blur-md">
-          Demo capture
+      <div className="absolute left-3 top-3 flex items-center gap-2">
+        <span className="rounded-md border border-white/[0.14] bg-black/55 px-2 py-1 font-mono text-[11px] font-medium uppercase tracking-[0.08em] text-slate-200 backdrop-blur-md">
+          Field capture
         </span>
         {issue.status === 'Resolved' && (
-          <span className="rounded border border-civic-green/25 bg-black/40 px-1.5 py-0.5 font-mono text-[7px] uppercase tracking-[0.12em] text-civic-green backdrop-blur-md">
+          <span className="rounded-md border border-civic-green/30 bg-black/55 px-2 py-1 font-mono text-[11px] font-medium uppercase tracking-[0.08em] text-civic-green backdrop-blur-md">
             Closed
           </span>
         )}
@@ -61,10 +61,10 @@ export function FieldCapture({
             }}
           >
             <span
-              className="absolute -top-4 left-0 whitespace-nowrap px-1 font-mono text-[7px] uppercase tracking-[0.09em]"
+              className="absolute -top-6 left-0 whitespace-nowrap rounded bg-black/70 px-1.5 py-0.5 font-mono text-[11px] font-medium uppercase tracking-[0.06em]"
               style={{ color: severity.color }}
             >
-              {meta.shortLabel} anomaly · {issue.ai.confidence}%
+              {meta.shortLabel} · {issue.ai.confidence}%
             </span>
             <span
               className="absolute -left-[1px] -top-[1px] h-2 w-2 border-l-2 border-t-2"
@@ -84,21 +84,21 @@ export function FieldCapture({
             />
           </div>
           <div className="absolute inset-x-0 top-0 h-px animate-scan-y bg-gradient-to-r from-transparent via-civic-cyan/60 to-transparent" />
-          <div className="absolute bottom-2 right-2 flex items-center gap-1.5 rounded border border-white/[0.1] bg-black/45 px-1.5 py-0.5 font-mono text-[7px] uppercase tracking-[0.1em] text-slate-300 backdrop-blur-md">
-            <ScanLine className="h-2.5 w-2.5 text-civic-cyan" />
+          <div className="absolute bottom-3 right-3 flex items-center gap-1.5 rounded-md border border-white/[0.12] bg-black/55 px-2 py-1 font-mono text-[11px] uppercase tracking-[0.08em] text-slate-200 backdrop-blur-md">
+            <ScanLine className="h-3.5 w-3.5 text-civic-cyan" />
             Vision pass
           </div>
         </>
       )}
 
-      <div className="absolute bottom-2 left-2 flex items-center gap-1.5">
+      <div className="absolute bottom-3 left-3 flex items-center gap-2">
         <span
-          className="grid h-5 w-5 place-items-center rounded border backdrop-blur-md"
-          style={{ borderColor: `${meta.color}2E`, backgroundColor: 'rgba(4,7,11,0.5)' }}
+          className="grid h-6 w-6 place-items-center rounded-md border backdrop-blur-md"
+          style={{ borderColor: `${meta.color}38`, backgroundColor: 'rgba(4,7,11,0.65)' }}
         >
           <CategoryIcon category={issue.category} size="xs" className="border-0 bg-transparent" />
         </span>
-        <span className="font-mono text-[7.5px] uppercase tracking-[0.1em] text-slate-400">
+        <span className="font-mono text-[11px] font-medium uppercase tracking-[0.08em] text-slate-200">
           {issue.id}
         </span>
       </div>

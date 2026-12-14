@@ -21,12 +21,12 @@ export function Field({
       <div className="flex items-center justify-between gap-3">
         <label
           htmlFor={htmlFor}
-          className="text-[10.5px] font-medium uppercase tracking-[0.12em] text-slate-500"
+          className="text-[12px] font-medium uppercase tracking-[0.08em] text-slate-400"
         >
           {label}
-          {required && <span className="ml-1 text-civic-cyan/70">*</span>}
+          {required && <span className="ml-1 text-civic-cyan">*</span>}
         </label>
-        {hint && <span className="text-[9.5px] text-slate-600">{hint}</span>}
+        {hint && <span className="text-[11.5px] text-slate-500">{hint}</span>}
       </div>
       {children}
     </div>
@@ -49,8 +49,8 @@ export function Toggle({
   return (
     <div className="flex items-center justify-between gap-6 py-3">
       <div>
-        <div className="text-[12px] font-medium text-slate-200">{label}</div>
-        {description && <div className="mt-0.5 text-[10.5px] leading-relaxed text-slate-500">{description}</div>}
+        <div className="text-[14px] font-medium text-[#141413]">{label}</div>
+        {description && <div className="mt-0.5 text-[12.5px] leading-relaxed text-[#78716C]">{description}</div>}
       </div>
       <button
         type="button"
@@ -60,19 +60,17 @@ export function Toggle({
         disabled={disabled}
         onClick={() => onChange(!checked)}
         className={cn(
-          'focus-ring relative h-[19px] w-[34px] shrink-0 rounded-full border transition-colors duration-200',
+          'focus-ring relative h-[20px] w-[36px] shrink-0 rounded-full border transition-colors duration-200',
           checked
-            ? 'border-civic-cyan/40 bg-civic-cyan/25'
-            : 'border-white/[0.1] bg-white/[0.045]',
+            ? 'border-[#0D9488] bg-[#0D9488]'
+            : 'border-[#D4D1C7] bg-[#EFEDE7]',
           disabled && 'cursor-not-allowed opacity-40',
         )}
       >
         <span
           className={cn(
-            'absolute top-1/2 h-[13px] w-[13px] -translate-y-1/2 rounded-full transition-all duration-200',
-            checked
-              ? 'left-[17px] bg-civic-cyan shadow-[0_0_8px_rgba(56,189,248,0.6)]'
-              : 'left-[2px] bg-slate-500',
+            'absolute top-1/2 h-[14px] w-[14px] -translate-y-1/2 rounded-full bg-white shadow-sm transition-all duration-200',
+            checked ? 'left-[18px]' : 'left-[2px]',
           )}
         />
       </button>
@@ -96,7 +94,7 @@ export function SegmentedControl<T extends string>({
   return (
     <div
       className={cn(
-        'inline-flex items-center gap-0.5 rounded-md border border-white/[0.07] bg-ink-950/50 p-0.5',
+        'inline-flex items-center gap-0.5 rounded-full border border-[#E6E4DD] bg-[#FAF9F6] p-1',
         className,
       )}
     >
@@ -106,11 +104,11 @@ export function SegmentedControl<T extends string>({
           type="button"
           onClick={() => onChange(option.value)}
           className={cn(
-            'focus-ring rounded-[5px] font-medium transition-all',
-            size === 'sm' ? 'h-[24px] px-2 text-[9.5px]' : 'h-7 px-3 text-[11px]',
+            'focus-ring rounded-full font-medium transition-all',
+            size === 'sm' ? 'h-[30px] px-3.5 text-[12px]' : 'h-8 px-4 text-[13px]',
             value === option.value
-              ? 'bg-white/[0.085] text-slate-100 shadow-sm'
-              : 'text-slate-500 hover:text-slate-300',
+              ? 'bg-[#141413] text-white shadow-sm'
+              : 'text-[#57534E] hover:text-[#141413]',
           )}
         >
           {option.label}
