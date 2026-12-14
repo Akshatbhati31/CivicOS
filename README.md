@@ -1,253 +1,316 @@
-# CivicOS backend
+# CivicOS 🏙️
+### AI-Powered City Maintenance Intelligence Platform
 
-FastAPI service for deterministic report triage, JWT authentication and a genuine
-OR-Tools CP-SAT resource optimizer backed by Neon PostgreSQL. It is designed to
-run with **no credentials** so the deterministic demo and OR-Tools optimizer
-remain usable offline; database-backed routes return 503 until `DATABASE_URL` is
-configured.
+**Turning civic complaints into intelligent infrastructure decisions.**
 
-## What is real vs. simulated
+CivicOS is an AI-powered civic intelligence platform designed to help cities identify, understand, prioritize, and manage infrastructure problems more efficiently.
 
-- **Real:** constraint solver output, budget and crew-capacity enforcement,
-  per-team non-overlapping schedules, cost/hour arithmetic, deterministic
-  fallback classification, Neon PostgreSQL persistence, JWT authentication.
-- **Optional:** Gemini structured inference. Its status is reported through
-  `/api/health` and `/api/integrations/status`.
-- **Simulated:** the 133-report Bengaluru register shipped in the frontend. It
-  is deterministic sample data, not municipal production data.
-- **Never:** an LLM choosing allocations, inventing costs, claiming a site
-  inspection, or producing an unlabeled "live" result.
+Instead of functioning as just another complaint-reporting portal, CivicOS aims to act as a **City Intelligence Layer** that transforms citizen reports into actionable insights and data-driven maintenance decisions.
 
-## Setup (Windows PowerShell)
+---
 
-```powershell
+## 🚨 The Problem
+
+Cities face recurring infrastructure challenges:
+
+- Potholes and damaged roads.
+- Overflowing garbage and poor waste management.
+- Broken streetlights.
+- Water leakage and drainage problems.
+- Limited maintenance budgets and workforce.
+
+Traditional complaint systems primarily focus on collecting and tracking complaints. However, city administrators also need to understand which problems are most urgent, where issues are recurring, and how limited resources should be allocated.
+
+**CivicOS addresses this gap by connecting civic reporting with AI-powered analysis and resource optimization.**
+
+## 💡 Our Solution
+
+CivicOS introduces an intelligent workflow that converts individual civic complaints into city-level maintenance insights.
+
+### Core Capabilities
+
+| Feature | Description |
+|---|---|
+| Smart Issue Reporting | Citizens can report infrastructure problems with descriptions, images, and location details. |
+| AI Image Analysis | AI-assisted identification and classification of reported civic issues. |
+| Severity Assessment | Helps estimate issue urgency using factors such as safety and severity. |
+| Duplicate Detection | Identifies potentially repeated reports about the same issue. |
+| Interactive City Map | Visualizes reported issues and their geographic distribution. |
+| Admin Dashboard | Provides administrators with an overview of complaints, issue categories, and status. |
+| Resource Optimization | Recommends how available maintenance teams, budgets, and working hours can be allocated. |
+| Data-Driven Insights | Helps identify recurring problems and infrastructure hotspots. |
+
+## 🧠 What Makes CivicOS Different?
+
+Most civic platforms focus on complaint registration and tracking.
+
+CivicOS focuses on the decision-making process that follows.
+
+### AI City Brain
+
+The proposed AI City Brain connects three important stages:
+
+1. **Understand:** Analyze reported problems using AI-assisted image and text analysis.
+2. **Prioritize:** Identify high-impact issues using severity, safety, recurrence, and other relevant factors.
+3. **Optimize:** Recommend how limited maintenance resources can be distributed across competing infrastructure needs.
+
+The resource allocation engine is designed to use deterministic optimization rather than relying on an LLM to invent numerical decisions.
+
+## ⚙️ How It Works
+
+```text
+Citizen Reports an Issue
+          |
+          v
+Image + Description + Location
+          |
+          v
+AI-Assisted Issue Analysis
+          |
+          v
+Classification & Severity Assessment
+          |
+          v
+Duplicate Detection & Issue Grouping
+          |
+          v
+       City Dashboard
+          |
+          v
+Resource Allocation Optimizer
+          |
+          v
+Recommended Maintenance Priorities
+          |
+          v
+Administrator Review & Action
+```
+
+## 🛠️ Technology Stack
+
+### Frontend
+- React
+- TypeScript
+- Vite
+- Tailwind CSS
+- Leaflet
+- OpenStreetMap
+- Recharts
+
+### Backend
+- Python
+- FastAPI
+- SQLAlchemy 2.0
+- Pydantic
+- Alembic
+
+### Database & Authentication
+- Neon PostgreSQL
+- JWT Authentication
+- Argon2 Password Hashing
+
+### AI & Optimization
+- Google Gemini API
+- Python-based analysis services
+- OR-Tools / constraint-based optimization
+
+### Deployment
+- Vercel — Frontend
+- Render — Backend
+- Neon — PostgreSQL Database
+
+## 🏗️ Project Architecture
+
+```text
+CivicOS/
+│
+├── backend/
+│   ├── app/
+│   │   ├── db/
+│   │   │   ├── models.py
+│   │   │   └── session.py
+│   │   │
+│   │   ├── routers/
+│   │   │   ├── auth.py
+│   │   │   ├── users.py
+│   │   │   └── complaints.py
+│   │   │
+│   │   ├── config.py
+│   │   ├── crud.py
+│   │   ├── schemas.py
+│   │   ├── security.py
+│   │   ├── gemini.py
+│   │   ├── optimizer.py
+│   │   └── main.py
+│   │
+│   ├── alembic/
+│   ├── requirements.txt
+│   └── .env.example
+│
+├── frontend/
+│   ├── src/
+│   ├── public/
+│   ├── package.json
+│   └── ...
+│
+├── .gitignore
+└── README.md
+```
+
+*The directory structure may evolve as development progresses.*
+
+## 🚀 Getting Started
+
+### Prerequisites
+
+Install the following before starting:
+
+- Python 3.10+
+- Node.js and npm
+- Git
+- A Neon PostgreSQL database
+- A Google Gemini API key
+
+### 1. Clone the Repository
+
+```bash
+git clone https://github.com/Akshatbhati31/CivicOS.git
+cd CivicOS
+```
+
+### 2. Backend Setup
+
+Navigate to the backend:
+
+```bash
 cd backend
-& 'D:\code\python 3.12.9\python.exe' -m venv .venv
-.\.venv\Scripts\python.exe -m pip install -r requirements.txt
-Copy-Item .env.example .env
-# Load values into the current shell only if you want integrations.
-# Set variables explicitly so secrets are not echoed to history.
-Get-Content .env | ForEach-Object { setx $env:$(split-path -Path $_ -Leaf) -Value $_.Trim() }
-.\.venv\Scripts\python.exe -m uvicorn app.main:app --reload --port 8000
 ```
 
-Open <http://localhost:8000/docs> for the OpenAPI surface.
+Create a virtual environment:
 
-## Endpoints
+```bash
+python -m venv .venv
+```
 
-| Method | Path | Purpose |
-| --- | --- | --- |
-| GET | `/api/health` | Service, solver, database and auth readiness; never returns secrets |
-| POST | `/api/analyze` | Multipart report triage; Gemini structured JSON or `demo-rules` fallback |
-| POST | `/api/optimize` | CP-SAT selection + per-team scheduling; returns `ortools-cp-sat` |
-| GET | `/api/integrations/status?probe=true` | Configured/integration reachability |
-| POST | `/api/auth/register` | Register a citizen account (requires `JWT_SECRET_KEY`) |
-| POST | `/api/auth/login` | Issue a JWT access token |
-| GET | `/api/auth/me` | Current authenticated user (requires bearer token) |
-| GET | `/api/users` | List users (admin only) |
-| POST | `/api/users` | Create a user (admin only) |
-| GET | `/api/users/{user_id}` | Read a user |
-| PATCH | `/api/users/{user_id}` | Update a user |
-| DELETE | `/api/users/{user_id}` | Deactivate a user (admin only) |
-| POST | `/api/complaints` | Create a civic complaint (authenticated citizen) |
-| GET | `/api/complaints` | List civic complaints |
-| GET | `/api/complaints/{identifier}` | Read a complaint by UUID or CIV reference code |
-| PATCH | `/api/complaints/{identifier}` | Update a complaint |
-| DELETE | `/api/complaints/{identifier}` | Delete a complaint (admin only) |
-
-### Analyze a report
+Activate it on Windows:
 
 ```powershell
-curl.exe -X POST http://localhost:8000/api/analyze `
-  -F "description=A burst pipe is flooding the road beside a school." `
-  -F "category=water_leakage" `
-  -F "address=80 Feet Road" `
-  -F "area=Koramangala"
+.venv\Scripts\Activate.ps1
 ```
 
-The response always includes `source` (`gemini` or `demo-rules`) and a `notice`
-explaining verification requirements.
+Install dependencies:
 
-### Optimize a plan
-
-Post the same `issues` array used by the frontend plus a config:
-
-```json
-{
-  "issues": [
-    {
-      "id": "CIV-2520",
-      "title": "Open drain collapse",
-      "severity": "critical",
-      "status": "Reported",
-      "estimate": { "cost": 230000, "hours": 11, "crewType": "Utilities", "slaHours": 6 },
-      "impact": { "safetyRisk": 97, "affectedPeople": 28000 },
-      "ai": { "severityScore": 95 }
-    }
-  ],
-  "config": {
-    "budget": 5000000,
-    "teams": 6,
-    "hoursPerTeam": 32,
-    "weights": { "safety": 40, "severity": 35, "population": 25 }
-  },
-  "explainWithGemini": true
-}
-
-The solver:
-
-1. Filters resolved work orders.
-2. Scores each candidate from the supplied safety, severity and population inputs.
-3. Maximizes weighted impact under a hard budget and optional interval
-   scheduling for each crew, with `NoOverlap` per team.
-4. Returns allocations, deferred reasons, a severity-first baseline,
-   constraint checks and deterministic explanation strings.
-5. Optionally asks Gemini for a grounded narrative. Gemini receives only the
-   solved figures and cannot change the allocation. `aiStatus` and
-   `aiExplanation.source` make the provenance explicit.
-
-## Tests
-
-```powershell
-.\.venv\Scripts\python.exe -m pytest -q
+```bash
+pip install -r requirements.txt
 ```
 
-The optimizer tests assert budget limits, crew-hour limits, non-overlapping
-intervals, coverage, and that a tight budget funds the higher-impact order.
+Create your local `.env` file using `.env.example` as a reference.
 
-The integration status tests verify that `/api/health` and
-`/api/integrations/status` report honest readiness without exposing secrets.
+Configure the required environment variables:
 
-## Environment variables
+```env
+DATABASE_URL=your_neon_database_url
 
-See `.env.example`. The backend auto-loads `.env` from its parent directory
-(`backend/.env`). Export variables in the process environment or use your
-process manager's env handling.
+JWT_SECRET_KEY=your_secure_secret
+JWT_ALGORITHM=HS256
+ACCESS_TOKEN_EXPIRE_MINUTES=30
 
-| Variable | Required? | Description |
-| --- | --- | --- |
-| `DATABASE_URL` | No | Neon PostgreSQL connection string \
-  (`postgresql+psycopg://user:password@neon.tech/dbname`). \
-  When omitted, the API starts in demo mode; database-backed routes return 503. |
-| `JWT_SECRET_KEY` | No | Secret key for JWT bearer token signing. \
-  When omitted, `/api/auth/register`, `/api/auth/login`, and `/api/auth/me` \
-  return 503. |
-| `JWT_ALGORITHM` | No | HS256 (default) or RS256. |
-| `GEMINI_API_KEY` | No | Google AI Studio key for Gemini structured inference. |
-| `GEMINI_MODEL` | No | `gemini-2.5-flash` (default). |
-| `CORS_ORIGINS` | No | Comma-separated list of allowed browser origins. |
-| `OPTIMIZER_TIME_LIMIT_SECONDS` | No | CP-SAT solver time limit in seconds. |
-| `OPTIMIZER_MAX_ISSUES` | No | Maximum number of work orders the solver will accept. |
-| `MAX_IMAGE_BYTES` | No | Maximum upload size in bytes. |
+GEMINI_API_KEY=your_gemini_api_key
 
-## Neon PostgreSQL setup
-
-1. Create a Neon project at <https://neon.tech>.
-2. Connect to your Neon branch via the `psql` or `pg` CLI, or via the Neon UI.
-3. Note the connection string displayed by Neon (format:
-   `postgresql+psycopg://user:password@endpoint.neon.tech/dbname`).
-4. Set `DATABASE_URL` on the backend to that connection string.
-5. The backend will auto-create the required tables on first startup if using
-   SQLite, or you can run `alembic upgrade head` against your Neon project.
-
-### Alembic migrations
-
-The project uses Alemcic for PostgreSQL schema evolution.
-
-```powershell
-# From the backend directory:
-.\.venv\Scripts\python.exe -m alembic init alembic  # (if not already initialized)
-.\.venv\Scripts\python.exe -m alembic migration "descriptive message"
-.\.venv\Scripts\python.exe -m alembic upgrade head      # apply pending migrations
-.\.venv\Scripts\python.exe -m alembic downgrade -1     # rollback last migration
-.\.venv\Scripts\python.exe -m alembic current         # show current revision
+CORS_ORIGINS=http://localhost:5173
 ```
 
-The initial migration creates seven tables: `users`, `locations`,
-`maintenance_teams`, `civic_complaints`, `complaint_images`,
-`complaint_status_history`, `resource_allocations`.
+Run database migrations:
 
-To generate a new migration after model changes:
-
-```powershell
-.\.venv\Scripts\python.exe -m alembic revision --autogenerate -m "describe changes"
+```bash
+alembic upgrade head
 ```
 
-### Database readiness probes
+Start the backend:
 
-- `GET /api/health` reports `database.status` as `reachable`, `unreachable`, or
-  `not_configured` (when `DATABASE_URL` is not set).
-- `GET /api/integrations/status?probe=true` probes the Neon connection and
-  reports status honestly.
+```bash
+uvicorn app.main:app --reload
+```
 
-## Gemini (optional)
+Backend API:
 
-Set `GEMINI_API_KEY` and optionally `GEMINI_MODEL` on the server. Requests use
-`responseMimeType: application/json` with an explicit response schema. Failures,
-missing keys and invalid JSON all fall back to `demo-rules`; no fabricated
-Gemini label is returned.
+`http://localhost:8000`
 
-## CORS
+Interactive API documentation:
 
-The backend configures CORS for local development and Vercel deployment. By
-default allowed origins are:
+`http://localhost:8000/docs`
 
-- `http://localhost:5173` (Vite dev server)
-- `http://127.0.0.1:5173` (Vite dev server, alternative port)
-- `http://localhost:4173` (Vite dev server, alternative port)
-- `http://127.0.0.1:4173` (Vite dev server, alternative port)
+### 3. Frontend Setup
 
-These can be overridden by setting the `CORS_ORIGINS` (comma-separated) and
-`CORS_ORIGIN_REGEX` environment variables on the backend.
+Open another terminal:
 
-## Deployment
+```bash
+cd frontend
+```
 
-### Vercel (frontend only)
+Install dependencies:
 
-The frontend can be deployed to Vercel with Root Directory `frontend`. The
-`frontend/vercel.json` file provides a Rewrite for all routes to `/docs` so that
-client-side routing works.
+```bash
+npm install
+```
 
-Set the following environment variables in the Vercel dashboard:
+Create a frontend `.env` file:
 
-- `VITE_API_URL` — the URL of the FastAPI backend (e.g.
-  `https://my-civicos-api.onrender.com`)
-- `GEMINI_API_KEY` (optional)
+```env
+VITE_API_URL=http://localhost:8000
+```
 
-Do **not** set `DATABASE_URL`, `JWT_SECRET_KEY`, or other server-side secrets
-in Vercel environment variables; those must remain on the backend runtime.
+Start the development server:
 
-### FastAPI on Render/Railway
+```bash
+npm run dev
+```
 
-Deploy the FastAPI backend to Render or Railway. The service runs `uvicorn
-app.main:app --port $PORT`. Set the following environment variables in the
-dashboard:
+Frontend:
 
-- `DATABASE_URL` — Neon PostgreSQL connection string
-- `JWT_SECRET_KEY` — secret for signing JWT tokens
-- `GEMINI_API_KEY` (optional)
-- `CORS_ORIGINS` (optional, override default local origins)
+`http://localhost:5173`
 
-### Combined deployment (single service)
+## 🔐 Security
 
-It is possible to deploy FastAPI + built frontend as a single service on Render
-or Railway, serving static files from the FastAPI app. This is optional; the
-separate Vercel + Render split is the recommended approach.
+CivicOS follows basic security practices:
 
-1. Install `fastapi.staticfiles` middleware in `app.main`.
-2. Build the frontend: `cd frontend && npm run build`.
-3. Point the static file serving to the `frontend/dist` folder.
-4. Set all environment variables listed above.
+- JWT-based authentication.
+- Argon2 password hashing.
+- Environment-based secret management.
+- Role-based access control.
+- Database-backed persistence.
+- CORS configuration.
 
-## Supabase removed
+**Never commit `.env` files, API keys, database credentials, or JWT secrets to GitHub.**
 
-All Supabase references have been removed from the codebase. The former
-`/api/issues` endpoint and `supabase_store.py` adapter are gone. Reports are
-persisted server-side to Neon PostgreSQL (when `DATABASE_URL` is configured) or
-stay in browser `localStorage` in demo mode.
+## 🗺️ Future Scope
 
-## Gemini removed (if not configured)
+Potential areas of expansion include:
 
-The API falls back to the deterministic rule classifier (`classifier.py`) and
-the OR-Tools CP-SAT optimizer remains real. No LLM-generated results are ever
-returned to the client.
+- Predictive maintenance using historical civic data.
+- More advanced geographic hotspot analysis.
+- Improved duplicate complaint clustering.
+- Integration with municipal systems and open government datasets.
+- Maintenance team scheduling and route optimization.
+- Multilingual and voice-based civic reporting.
+- Real-time monitoring and analytics.
+
+## ⚠️ Current Prototype Disclaimer
+
+CivicOS is a developing prototype. AI-assisted analysis and resource allocation recommendations are intended to support administrative decision-making.
+
+Demonstration data and simulated recommendations should not be interpreted as official municipal records, confirmed repair schedules, or guaranteed government action.
+
+## 👥 Team
+
+**Project:** CivicOS
+
+**Repository:** [Akshatbhati31/CivicOS](https://github.com/Akshatbhati31/CivicOS)
+
+---
+
+## 🌍 Vision
+
+We envision cities where infrastructure problems are not just reported but intelligently understood, prioritized, and addressed.
+
+**CivicOS — From Civic Complaints to City Intelligence.**
