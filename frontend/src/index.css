@@ -1,0 +1,426 @@
+@import 'leaflet/dist/leaflet.css';
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    color-scheme: dark;
+    font-synthesis: none;
+    text-rendering: optimizeLegibility;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  html {
+    scroll-behavior: smooth;
+    background: #080b12;
+  }
+
+  body {
+    @apply m-0 min-h-screen bg-ink-950 font-sans text-[13px] text-slate-100;
+    letter-spacing: -0.006em;
+  }
+
+  #root {
+    min-height: 100vh;
+  }
+
+  ::selection {
+    background: rgba(56, 189, 248, 0.24);
+    color: #f1f5f9;
+  }
+
+  button,
+  input,
+  textarea,
+  select {
+    font: inherit;
+  }
+
+  button {
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  ::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  ::-webkit-scrollbar-thumb {
+    border: 2px solid transparent;
+    border-radius: 8px;
+    background-clip: content-box;
+    background-color: rgba(148, 163, 184, 0.22);
+  }
+
+  ::-webkit-scrollbar-thumb:hover {
+    background-color: rgba(148, 163, 184, 0.36);
+  }
+
+  input[type='range'] {
+    -webkit-appearance: none;
+    appearance: none;
+    height: 3px;
+    border-radius: 999px;
+    background: rgba(148, 163, 184, 0.16);
+    outline: none;
+  }
+
+  input[type='range']::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    height: 14px;
+    width: 14px;
+    border-radius: 50%;
+    border: 2px solid #080b12;
+    background: #38bdf8;
+    box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.7), 0 0 14px rgba(56, 189, 248, 0.35);
+    cursor: pointer;
+    transition: transform 120ms ease;
+  }
+
+  input[type='range']::-webkit-slider-thumb:hover {
+    transform: scale(1.15);
+  }
+
+  input[type='range']::-moz-range-thumb {
+    height: 14px;
+    width: 14px;
+    border-radius: 50%;
+    border: 2px solid #080b12;
+    background: #38bdf8;
+    box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.7);
+    cursor: pointer;
+  }
+}
+
+@layer components {
+  .panel {
+    @apply relative rounded-xl border border-white/[0.07] bg-ink-850/85 shadow-panel backdrop-blur-xl;
+  }
+
+  .panel::before {
+    content: '';
+    pointer-events: none;
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.026), transparent 34%);
+  }
+
+  .panel-header {
+    @apply flex items-center justify-between gap-4 border-b border-white/[0.055] px-5 py-3.5;
+  }
+
+  .eyebrow {
+    @apply font-mono text-[9.5px] font-medium uppercase tracking-[0.18em] text-slate-500;
+  }
+
+  .label {
+    @apply text-[10.5px] font-medium uppercase tracking-[0.14em] text-slate-500;
+  }
+
+  .num {
+    @apply font-mono tabular-nums tracking-[-0.035em];
+  }
+
+  .hairline {
+    @apply border-white/[0.07];
+  }
+
+  .focus-ring {
+    @apply focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-civic-cyan/50 focus-visible:ring-offset-2 focus-visible:ring-offset-ink-950;
+  }
+
+  .civic-input {
+    @apply w-full rounded-lg border border-white/[0.08] bg-ink-950/60 px-3.5 py-2.5 text-[13px] text-slate-100 outline-none transition placeholder:text-slate-600 hover:border-white/[0.12] focus:border-civic-cyan/45 focus:ring-2 focus:ring-civic-cyan/[0.07];
+  }
+
+  .civic-select {
+    @apply civic-input appearance-none bg-[length:14px] bg-[right_12px_center] bg-no-repeat pr-9;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%2364748b' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  }
+
+  .data-grid {
+    background-image:
+      linear-gradient(rgba(148, 163, 184, 0.045) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(148, 163, 184, 0.045) 1px, transparent 1px);
+    background-size: 40px 40px;
+  }
+
+  .dot-grid {
+    background-image: radial-gradient(rgba(148, 163, 184, 0.14) 0.7px, transparent 0.7px);
+    background-size: 22px 22px;
+  }
+
+  .noise {
+    position: relative;
+  }
+
+  .noise::after {
+    content: '';
+    pointer-events: none;
+    opacity: 0.028;
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+
+  .text-gradient {
+    @apply bg-gradient-to-r from-slate-50 via-white to-civic-cyan/80 bg-clip-text text-transparent;
+  }
+
+  .shimmer-line {
+    background: linear-gradient(
+      90deg,
+      rgba(148, 163, 184, 0.06) 25%,
+      rgba(148, 163, 184, 0.13) 50%,
+      rgba(148, 163, 184, 0.06) 75%
+    );
+    background-size: 200% 100%;
+    animation: shimmer 1.8s linear infinite;
+  }
+}
+
+/* Leaflet command-map theme */
+.leaflet-container {
+  background: #091019 !important;
+  font-family: 'Geist', 'Inter', system-ui, sans-serif !important;
+  font-size: 11px !important;
+  outline: none;
+}
+
+.leaflet-tile-pane {
+  filter: saturate(0.6) contrast(1.1) brightness(0.82);
+}
+
+.leaflet-control-attribution {
+  background: rgba(8, 11, 18, 0.72) !important;
+  color: rgba(148, 163, 184, 0.46) !important;
+  font-size: 8px !important;
+  padding: 2px 6px !important;
+  border-radius: 4px 0 0 0;
+  backdrop-filter: blur(8px);
+}
+
+.leaflet-control-attribution a {
+  color: rgba(148, 163, 184, 0.6) !important;
+}
+
+.leaflet-control-zoom {
+  border: 1px solid rgba(148, 163, 184, 0.14) !important;
+  border-radius: 8px !important;
+  overflow: hidden;
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.3) !important;
+}
+
+.leaflet-control-zoom a {
+  background: rgba(13, 20, 32, 0.92) !important;
+  color: #94a3b8 !important;
+  border-bottom-color: rgba(148, 163, 184, 0.1) !important;
+  width: 28px !important;
+  height: 28px !important;
+  line-height: 27px !important;
+  font-size: 15px !important;
+  backdrop-filter: blur(12px);
+}
+
+.leaflet-control-zoom a:hover {
+  color: #f1f5f9 !important;
+  background: #162233 !important;
+}
+
+.leaflet-popup-content-wrapper {
+  background: rgba(13, 20, 32, 0.96) !important;
+  color: #e2e8f0 !important;
+  border: 1px solid rgba(148, 163, 184, 0.14) !important;
+  border-radius: 10px !important;
+  box-shadow: 0 18px 50px rgba(0, 0, 0, 0.5) !important;
+  backdrop-filter: blur(20px);
+}
+
+.leaflet-popup-tip {
+  background: #0d1420 !important;
+  border: 1px solid rgba(148, 163, 184, 0.14) !important;
+}
+
+.leaflet-popup-content {
+  margin: 10px 12px !important;
+  line-height: 1.4 !important;
+}
+
+.leaflet-popup-close-button {
+  color: #64748b !important;
+  padding: 6px !important;
+}
+
+.civic-map-tooltip {
+  background: rgba(9, 16, 25, 0.96) !important;
+  border: 1px solid rgba(148, 163, 184, 0.16) !important;
+  border-radius: 8px !important;
+  box-shadow: 0 16px 44px rgba(0, 0, 0, 0.55) !important;
+  padding: 9px 10px !important;
+  backdrop-filter: blur(16px);
+}
+
+.civic-map-tooltip::before {
+  border-top-color: rgba(148, 163, 184, 0.16) !important;
+}
+
+.leaflet-tooltip-top.civic-map-tooltip::before {
+  border-top-color: rgba(148, 163, 184, 0.16) !important;
+}
+
+.leaflet-container a {
+  color: #38bdf8;
+}
+
+.civic-map-marker {
+  background: transparent !important;
+  border: none !important;
+}
+
+.map-marker-core {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  cursor: pointer;
+  transition: transform 160ms ease;
+}
+
+.map-marker-core:hover {
+  transform: scale(1.18);
+}
+
+.map-marker-core::before {
+  content: '';
+  position: absolute;
+  inset: 3px;
+  border-radius: 50%;
+  background: currentColor;
+  border: 1.5px solid rgba(8, 11, 18, 0.9);
+  box-shadow:
+    0 0 0 1px currentColor,
+    0 0 14px 2px color-mix(in srgb, currentColor 55%, transparent);
+}
+
+.map-marker-core::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  border: 1px solid currentColor;
+  opacity: 0.55;
+  animation: marker-ping 2.6s cubic-bezier(0, 0, 0.2, 1) infinite;
+}
+
+.map-marker-core.is-selected {
+  transform: scale(1.35);
+  z-index: 999;
+}
+
+.map-marker-core.is-selected::before {
+  background: #f8fafc;
+}
+
+@keyframes marker-ping {
+  0% {
+    transform: scale(0.7);
+    opacity: 0.75;
+  }
+  70%,
+  100% {
+    transform: scale(2.5);
+    opacity: 0;
+  }
+}
+
+.team-marker {
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 6px;
+  color: #38bdf8;
+  background: rgba(8, 11, 18, 0.9);
+  border: 1px solid rgba(56, 189, 248, 0.4);
+  box-shadow: 0 0 16px rgba(56, 189, 248, 0.18);
+}
+
+.risk-zone-label {
+  background: transparent !important;
+  border: none !important;
+  color: rgba(226, 232, 240, 0.66);
+  font-family: 'Geist Mono', monospace;
+  font-size: 8px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  text-shadow: 0 1px 6px #000;
+}
+
+/* Recharts polish */
+.recharts-default-tooltip {
+  background: rgba(13, 20, 32, 0.96) !important;
+  border: 1px solid rgba(148, 163, 184, 0.14) !important;
+  border-radius: 8px !important;
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.4) !important;
+  font-size: 11px !important;
+}
+
+.recharts-tooltip-label {
+  color: #94a3b8 !important;
+  font-size: 10px !important;
+  margin-bottom: 4px !important;
+}
+
+.recharts-surface:focus {
+  outline: none;
+}
+
+/* Page transitions */
+.page-enter {
+  animation: page-enter 360ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@keyframes page-enter {
+  from {
+    opacity: 0;
+    transform: translateY(5px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes dash-flow {
+  to {
+    stroke-dashoffset: -120;
+  }
+}
+
+.animate-dash-flow {
+  animation: dash-flow 6s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+    transition-duration: 0.001ms !important;
+  }
+}

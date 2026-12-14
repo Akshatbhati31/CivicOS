@@ -1,0 +1,435 @@
+import type {
+  CityProfile,
+  CrewType,
+  IssueCategory,
+  IssueStatus,
+  MaintenanceTeam,
+  Severity,
+} from './types'
+
+export const CITY: CityProfile = {
+  name: 'Bengaluru',
+  shortName: 'BLR',
+  code: 'BLR-01',
+  country: 'India',
+  timezone: 'Asia/Kolkata',
+  population: '13.6M',
+  center: { lat: 12.9629, lng: 77.6291 },
+  area: 'Metro Core',
+}
+
+export const AREAS = [
+  {
+    name: 'Bellandur',
+    ward: 'Ward 84',
+    zone: 'East',
+    lat: 12.9304,
+    lng: 77.6784,
+    density: 1.18,
+    description: 'Lake catchment and IT corridor',
+  },
+  {
+    name: 'Whitefield',
+    ward: 'Ward 84',
+    zone: 'East',
+    lat: 12.9698,
+    lng: 77.7499,
+    density: 1.08,
+    description: 'Outer Ring Road growth corridor',
+  },
+  {
+    name: 'Koramangala',
+    ward: 'Ward 151',
+    zone: 'South',
+    lat: 12.9352,
+    lng: 77.6245,
+    density: 1.32,
+    description: 'Commercial and startup district',
+  },
+  {
+    name: 'HSR Layout',
+    ward: 'Ward 174',
+    zone: 'South',
+    lat: 12.9121,
+    lng: 77.6446,
+    density: 1.2,
+    description: 'Residential sector grid',
+  },
+  {
+    name: 'Indiranagar',
+    ward: 'Ward 80',
+    zone: 'East',
+    lat: 12.9784,
+    lng: 77.6408,
+    density: 1.26,
+    description: 'High-street retail corridor',
+  },
+  {
+    name: 'Jayanagar',
+    ward: 'Ward 153',
+    zone: 'South',
+    lat: 12.925,
+    lng: 77.5933,
+    density: 1.12,
+    description: 'Dense residential district',
+  },
+  {
+    name: 'Hebbal',
+    ward: 'Ward 6',
+    zone: 'North',
+    lat: 13.0358,
+    lng: 77.597,
+    density: 0.94,
+    description: 'North gateway interchange',
+  },
+  {
+    name: 'Yeshwanthpur',
+    ward: 'Ward 38',
+    zone: 'North',
+    lat: 13.0287,
+    lng: 77.5542,
+    density: 0.98,
+    description: 'Industrial and transit hub',
+  },
+  {
+    name: 'Shantinagar',
+    ward: 'Ward 114',
+    zone: 'Central',
+    lat: 12.9569,
+    lng: 77.596,
+    density: 1.35,
+    description: 'Central commercial district',
+  },
+  {
+    name: 'Malleshwaram',
+    ward: 'Ward 65',
+    zone: 'North',
+    lat: 13.0055,
+    lng: 77.5691,
+    density: 1.08,
+    description: 'Heritage residential district',
+  },
+  {
+    name: 'Electronic City',
+    ward: 'Ward 191',
+    zone: 'South',
+    lat: 12.8452,
+    lng: 77.6602,
+    density: 0.9,
+    description: 'Technology and manufacturing belt',
+  },
+  {
+    name: 'Marathahalli',
+    ward: 'Ward 85',
+    zone: 'East',
+    lat: 12.9591,
+    lng: 77.6974,
+    density: 1.04,
+    description: 'Outer Ring Road junction cluster',
+  },
+] as const
+
+export type AreaName = (typeof AREAS)[number]['name']
+
+export interface CategoryMeta {
+  id: IssueCategory
+  label: string
+  shortLabel: string
+  description: string
+  color: string
+  soft: string
+  crewType: CrewType
+  imageA: string
+  imageB: string
+  costRange: [number, number]
+  hourRange: [number, number]
+}
+
+export const CATEGORY_META: Record<IssueCategory, CategoryMeta> = {
+  road_damage: {
+    id: 'road_damage',
+    label: 'Road Damage',
+    shortLabel: 'Roads',
+    description: 'Potholes, surface failure, structural cracking',
+    color: '#38BDF8',
+    soft: 'rgba(56,189,248,0.12)',
+    crewType: 'Roadworks',
+    imageA: '/captures/road-1.svg',
+    imageB: '/captures/road-2.svg',
+    costRange: [90000, 460000],
+    hourRange: [6, 20],
+  },
+  waste_management: {
+    id: 'waste_management',
+    label: 'Waste Management',
+    shortLabel: 'Waste',
+    description: 'Overflow, illegal dumping, collection failure',
+    color: '#34D399',
+    soft: 'rgba(52,211,153,0.12)',
+    crewType: 'Sanitation',
+    imageA: '/captures/waste-1.svg',
+    imageB: '/captures/waste-2.svg',
+    costRange: [18000, 92000],
+    hourRange: [2, 7],
+  },
+  water_leakage: {
+    id: 'water_leakage',
+    label: 'Water Leakage',
+    shortLabel: 'Water',
+    description: 'Main bursts, valve leaks, pipeline loss',
+    color: '#818CF8',
+    soft: 'rgba(129,140,248,0.12)',
+    crewType: 'Utilities',
+    imageA: '/captures/water-1.svg',
+    imageB: '/captures/water-2.svg',
+    costRange: [65000, 350000],
+    hourRange: [4, 14],
+  },
+  streetlight_failure: {
+    id: 'streetlight_failure',
+    label: 'Streetlight Failure',
+    shortLabel: 'Lighting',
+    description: 'Outages, exposed wiring, dark corridors',
+    color: '#FBBF24',
+    soft: 'rgba(251,191,36,0.12)',
+    crewType: 'Electrical',
+    imageA: '/captures/light-1.svg',
+    imageB: '/captures/light-2.svg',
+    costRange: [12000, 68000],
+    hourRange: [2, 6],
+  },
+  drainage: {
+    id: 'drainage',
+    label: 'Drainage',
+    shortLabel: 'Drainage',
+    description: 'Blocked storm drains, culvert failure, flooding',
+    color: '#FB7185',
+    soft: 'rgba(251,113,133,0.12)',
+    crewType: 'Utilities',
+    imageA: '/captures/drain-1.svg',
+    imageB: '/captures/drain-2.svg',
+    costRange: [110000, 560000],
+    hourRange: [8, 26],
+  },
+  other: {
+    id: 'other',
+    label: 'Other Infrastructure',
+    shortLabel: 'Other',
+    description: 'Pedestrian safety and civic asset damage',
+    color: '#A78BFA',
+    soft: 'rgba(167,139,250,0.12)',
+    crewType: 'General',
+    imageA: '/captures/other-1.svg',
+    imageB: '/captures/other-2.svg',
+    costRange: [35000, 180000],
+    hourRange: [3, 10],
+  },
+}
+
+export const CATEGORY_ORDER: IssueCategory[] = [
+  'road_damage',
+  'waste_management',
+  'water_leakage',
+  'streetlight_failure',
+  'drainage',
+  'other',
+]
+
+export const SEVERITY_META: Record<
+  Severity,
+  { label: string; color: string; text: string; bg: string; border: string; rank: number }
+> = {
+  critical: {
+    label: 'Critical',
+    color: '#FB7185',
+    text: 'text-civic-rose',
+    bg: 'bg-civic-rose/[0.09]',
+    border: 'border-civic-rose/25',
+    rank: 4,
+  },
+  high: {
+    label: 'High',
+    color: '#FBBF24',
+    text: 'text-civic-amber',
+    bg: 'bg-civic-amber/[0.08]',
+    border: 'border-civic-amber/20',
+    rank: 3,
+  },
+  medium: {
+    label: 'Medium',
+    color: '#38BDF8',
+    text: 'text-civic-cyan',
+    bg: 'bg-civic-cyan/[0.08]',
+    border: 'border-civic-cyan/20',
+    rank: 2,
+  },
+  low: {
+    label: 'Low',
+    color: '#94A3B8',
+    text: 'text-slate-400',
+    bg: 'bg-slate-400/[0.07]',
+    border: 'border-slate-500/20',
+    rank: 1,
+  },
+}
+
+export const STATUS_META: Record<
+  IssueStatus,
+  { label: string; color: string; text: string; bg: string; border: string; step: number }
+> = {
+  Reported: {
+    label: 'Reported',
+    color: '#94A3B8',
+    text: 'text-slate-300',
+    bg: 'bg-slate-400/[0.08]',
+    border: 'border-slate-500/20',
+    step: 1,
+  },
+  Verified: {
+    label: 'Verified',
+    color: '#38BDF8',
+    text: 'text-civic-cyan',
+    bg: 'bg-civic-cyan/[0.08]',
+    border: 'border-civic-cyan/20',
+    step: 2,
+  },
+  Assigned: {
+    label: 'Assigned',
+    color: '#818CF8',
+    text: 'text-civic-indigo',
+    bg: 'bg-civic-indigo/[0.08]',
+    border: 'border-civic-indigo/20',
+    step: 3,
+  },
+  'In Progress': {
+    label: 'In Progress',
+    color: '#FBBF24',
+    text: 'text-civic-amber',
+    bg: 'bg-civic-amber/[0.08]',
+    border: 'border-civic-amber/20',
+    step: 4,
+  },
+  Resolved: {
+    label: 'Resolved',
+    color: '#34D399',
+    text: 'text-civic-green',
+    bg: 'bg-civic-green/[0.08]',
+    border: 'border-civic-green/20',
+    step: 5,
+  },
+}
+
+export const STATUS_ORDER: IssueStatus[] = [
+  'Reported',
+  'Verified',
+  'Assigned',
+  'In Progress',
+  'Resolved',
+]
+
+export const TEAMS: MaintenanceTeam[] = [
+  {
+    id: 'TEAM-RW-01',
+    name: 'Roadworks Alpha',
+    crewType: 'Roadworks',
+    status: 'On assignment',
+    crewSize: 8,
+    utilization: 78,
+    base: 'Koramangala Depot',
+    shift: '06:00 — 14:00',
+    lead: 'R. Menon',
+    color: '#38BDF8',
+  },
+  {
+    id: 'TEAM-RW-02',
+    name: 'Roadworks Bravo',
+    crewType: 'Roadworks',
+    status: 'Available',
+    crewSize: 6,
+    utilization: 42,
+    base: 'Hebbal Depot',
+    shift: '06:00 — 14:00',
+    lead: 'S. Kulkarni',
+    color: '#38BDF8',
+  },
+  {
+    id: 'TEAM-SN-01',
+    name: 'Sanitation Unit',
+    crewType: 'Sanitation',
+    status: 'On assignment',
+    crewSize: 10,
+    utilization: 64,
+    base: 'HSR Sector 2',
+    shift: '05:00 — 13:00',
+    lead: 'A. Prasad',
+    color: '#34D399',
+  },
+  {
+    id: 'TEAM-UT-01',
+    name: 'Utilities Response',
+    crewType: 'Utilities',
+    status: 'Available',
+    crewSize: 7,
+    utilization: 51,
+    base: 'Bellandur Yard',
+    shift: '24h rotation',
+    lead: 'N. Iyer',
+    color: '#818CF8',
+  },
+  {
+    id: 'TEAM-UT-02',
+    name: 'Drainage Works',
+    crewType: 'Utilities',
+    status: 'On assignment',
+    crewSize: 8,
+    utilization: 83,
+    base: 'Shantinagar Yard',
+    shift: '06:00 — 14:00',
+    lead: 'V. Rao',
+    color: '#818CF8',
+  },
+  {
+    id: 'TEAM-EL-01',
+    name: 'Electrical Grid',
+    crewType: 'Electrical',
+    status: 'Available',
+    crewSize: 4,
+    utilization: 36,
+    base: 'Indiranagar Depot',
+    shift: '14:00 — 22:00',
+    lead: 'M. Fernandes',
+    color: '#FBBF24',
+  },
+  {
+    id: 'TEAM-GN-01',
+    name: 'Rapid Response',
+    crewType: 'General',
+    status: 'Available',
+    crewSize: 5,
+    utilization: 28,
+    base: 'Central Command',
+    shift: '24h rotation',
+    lead: 'K. Shetty',
+    color: '#A78BFA',
+  },
+  {
+    id: 'TEAM-UT-03',
+    name: 'Water Network',
+    crewType: 'Utilities',
+    status: 'Off shift',
+    crewSize: 6,
+    utilization: 0,
+    base: 'Whitefield Yard',
+    shift: '22:00 — 06:00',
+    lead: 'P. Gowda',
+    color: '#818CF8',
+  },
+]
+
+export const TEAM_BY_ID = Object.fromEntries(TEAMS.map((team) => [team.id, team]))
+
+export const PRIORITY_WEIGHT_DEFAULTS = {
+  safety: 40,
+  severity: 35,
+  population: 25,
+}
