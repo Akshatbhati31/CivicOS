@@ -1,6 +1,8 @@
 import type { ReactNode } from 'react'
+import { motion, useReducedMotion } from 'framer-motion'
 import { cn } from '@/lib/utils'
-import { DemoTag } from '@/components/ui/Badge'
+import { DemoTag, LiveTag } from '@/components/ui/Badge'
+import { useCivicData } from '@/context/CivicDataContext'
 
 export function PageHeader({
   eyebrow,
@@ -17,27 +19,44 @@ export function PageHeader({
   meta?: ReactNode
   className?: string
 }) {
-  return (
-    <div className={cn('mb-5 flex flex-wrap items-end justify-between gap-4', className)}>
+  const { isLiveBackend } = useCivicData()
+  const reducedMotion = useReducedMotion()
+
+  const content = (
+    <>
       <div>
         <div className="eyebrow mb-2 flex items-center gap-2.5">
-          <span>{eyebrow}</span>
-          <span className="h-2.5 w-px bg-white/10" />
-          <DemoTag />
+          <span className="text-[#0D9488]">{eyebrow}</span>
+          <span className="h-3 w-px bg-[#D4D1C7]" />
+          {meta ?? (isLiveBackend ? <LiveTag label="PostgreSQL live" /> : <DemoTag />)}
         </div>
-        <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-          <h1 className="text-[25px] font-medium leading-tight tracking-[-0.045em] text-slate-50">
-            {title}
-          </h1>
-          {meta}
-        </div>
+        <h1 className="heading-page">{title}</h1>
         {description && (
-          <p className="mt-1.5 max-w-2xl text-[11.5px] leading-relaxed text-slate-500">
+          <p className="mt-2.5 max-w-2xl text-[15px] leading-relaxed text-[#57534E]">
             {description}
           </p>
         )}
       </div>
-      {actions && <div className="flex shrink-0 items-center gap-2">{actions}</div>}
-    </div>
+      {actions && <div className="flex shrink-0 flex-wrap items-center gap-2.5">{actions}</div>}
+    </>
+  )
+
+  if (reducedMotion) {
+    return (
+      <div className={cn('mb-6 flex flex-wrap items-end justify-between gap-4', className)}>
+        {content}
+      </div>
+    )
+  }
+
+  return (
+    <motion.div
+      initial={{ opacity: 0, y: 10, filter: 'blur(4px)' }}
+      animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
+      transition={{ duration: 0.42, ease: [0.16, 1, 0.3, 1] }}
+      className={cn('mb-6 flex flex-wrap items-end justify-between gap-4', className)}
+    >
+      {content}
+    </motion.div>
   )
 }

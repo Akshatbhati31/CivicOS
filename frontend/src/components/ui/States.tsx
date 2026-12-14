@@ -54,7 +54,7 @@ export function EmptyState({
           {icon}
         </div>
       )}
-      <h3 className="text-[13px] font-medium text-slate-300">{title}</h3>
+      <h3 className="text-[13px] font-medium text-[#141413]">{title}</h3>
       <p className="mt-1.5 max-w-sm text-[11px] leading-relaxed text-slate-500">{description}</p>
       {action && <div className="mt-4">{action}</div>}
     </div>
@@ -75,7 +75,7 @@ export function ErrorState({
       <div className="mb-4 grid h-11 w-11 place-items-center rounded-lg border border-civic-rose/20 bg-civic-rose/[0.07] text-civic-rose">
         <AlertTriangle className="h-5 w-5" />
       </div>
-      <h2 className="text-[14px] font-medium text-slate-200">{title}</h2>
+      <h2 className="text-[14px] font-medium text-[#141413]">{title}</h2>
       <p className="mt-1.5 max-w-md text-[11.5px] leading-relaxed text-slate-500">{description}</p>
       {onRetry && (
         <Button className="mt-5" leadingIcon={<RotateCcw className="h-3.5 w-3.5" />} onClick={onRetry}>

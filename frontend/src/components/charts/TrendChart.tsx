@@ -28,18 +28,20 @@ function TrendTooltip({
 }) {
   if (!active || !payload?.length) return null
   return (
-    <div className="min-w-[132px] rounded-lg border border-white/[0.11] bg-[#0b1420]/97 p-2.5 shadow-2xl backdrop-blur-xl">
-      <p className="mb-2 font-mono text-[8px] uppercase tracking-[0.1em] text-slate-500">{label}</p>
+    <div className="min-w-[156px] rounded-xl border border-[#E6E4DD] bg-white/95 p-3 shadow-panel backdrop-blur-xl">
+      <p className="mb-2 font-mono text-[11px] font-medium uppercase tracking-[0.08em] text-[#78716C]">
+        {label}
+      </p>
       {payload.map((item) => (
         <div
           key={String(item.dataKey)}
-          className="flex items-center justify-between gap-5 py-0.5 text-[10px]"
+          className="flex items-center justify-between gap-5 py-0.5 text-[12.5px]"
         >
-          <span className="flex items-center gap-1.5 text-slate-500">
-            <span className="h-1.5 w-1.5 rounded-sm" style={{ backgroundColor: item.color }} />
+          <span className="flex items-center gap-2 text-[#57534E]">
+            <span className="h-2 w-2 rounded-sm" style={{ backgroundColor: item.color }} />
             {item.name}
           </span>
-          <span className="num font-medium text-slate-200">{item.value}</span>
+          <span className="num font-semibold text-[#141413]">{item.value}</span>
         </div>
       ))}
     </div>
@@ -87,15 +89,15 @@ export function ReportsTrendChart({
             axisLine={false}
             tickLine={false}
             interval={Math.max(Math.floor(data.length / 6) - 1, 0)}
-            tick={{ fill: '#64748b', fontSize: 8.5, fontFamily: 'Geist Mono' }}
-            dy={7}
+            tick={{ fill: '#94a3b8', fontSize: 11, fontFamily: 'JetBrains Mono' }}
+            dy={8}
           />
           <YAxis
             axisLine={false}
             tickLine={false}
-            tick={{ fill: '#64748b', fontSize: 8.5, fontFamily: 'Geist Mono' }}
+            tick={{ fill: '#94a3b8', fontSize: 11, fontFamily: 'JetBrains Mono' }}
             allowDecimals={false}
-            width={38}
+            width={40}
           />
           <Tooltip
             content={<TrendTooltip />}

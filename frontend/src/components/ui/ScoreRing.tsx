@@ -4,7 +4,7 @@ export function ScoreRing({
   value,
   size = 64,
   strokeWidth = 4,
-  color = '#38BDF8',
+  color = '#0D9488',
   label,
   className,
 }: {
@@ -27,7 +27,7 @@ export function ScoreRing({
           cy={size / 2}
           r={radius}
           fill="none"
-          stroke="rgba(148,163,184,0.1)"
+          stroke="rgba(20,20,19,0.08)"
           strokeWidth={strokeWidth}
         />
         <circle
@@ -45,8 +45,19 @@ export function ScoreRing({
         />
       </svg>
       <div className="absolute inset-0 flex flex-col items-center justify-center">
-        <span className="num text-[13px] font-medium leading-none text-slate-100">{value}</span>
-        {label && <span className="mt-1 font-mono text-[6.5px] uppercase tracking-[0.12em] text-slate-600">{label}</span>}
+        <span
+          className={cn(
+            'num font-bold leading-none text-[#141413]',
+            size >= 76 ? 'text-[22px]' : size >= 60 ? 'text-[18px]' : 'text-[14px]',
+          )}
+        >
+          {value}
+        </span>
+        {label && (
+          <span className="mt-1 font-mono text-[10px] font-medium uppercase tracking-[0.08em] text-[#78716C]">
+            {label}
+          </span>
+        )}
       </div>
     </div>
   )
@@ -55,7 +66,7 @@ export function ScoreRing({
 export function MeterBar({
   value,
   max = 100,
-  color = '#38BDF8',
+  color = '#0D9488',
   className,
   height = 4,
 }: {

@@ -490,7 +490,7 @@ function makeIssue(index: number, areaName: string, category: IssueCategory): Ci
   const notes: CivicIssue['notes'] = [
     {
       id: `${id}-n1`,
-      author: 'CivicOS Vision',
+      author: 'URBANTIQ Vision',
       message: `Classified as ${pick(CLASSIFICATION[category]).toLowerCase()} with ${confidence}% confidence. Severity assessed at ${score}/100 from visual and geospatial signals.`,
       createdAt: format(addMinutes(reportedAt, 2), "yyyy-MM-dd'T'HH:mm:ss"),
       kind: 'ai',

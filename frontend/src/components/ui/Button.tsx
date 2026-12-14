@@ -15,21 +15,22 @@ interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
 
 const variants: Record<ButtonVariant, string> = {
   primary:
-    'bg-civic-cyan text-[#04121B] shadow-[0_0_0_1px_rgba(56,189,248,0.5),0_8px_24px_-10px_rgba(56,189,248,0.65)] hover:bg-[#5CC9FA] active:bg-[#28AEE8]',
+    'bg-[#141413] text-[#FAF9F6] shadow-[0_6px_18px_-8px_rgba(20,20,19,0.5)] hover:bg-[#0D9488] hover:text-white active:scale-[0.985]',
   secondary:
-    'border border-white/[0.09] bg-white/[0.035] text-slate-200 hover:border-white/[0.16] hover:bg-white/[0.06] active:bg-white/[0.04]',
-  ghost: 'text-slate-400 hover:bg-white/[0.05] hover:text-slate-100',
+    'border border-[#E6E4DD] bg-white text-[#141413] shadow-[0_1px_2px_rgba(20,20,19,0.03)] hover:border-[#D4D1C7] hover:bg-[#FAF9F6] active:scale-[0.985]',
+  ghost:
+    'text-[#57534E] hover:bg-[#EFEDE7] hover:text-[#141413] active:scale-[0.985]',
   subtle:
-    'border border-civic-cyan/20 bg-civic-cyan/[0.07] text-civic-cyan hover:border-civic-cyan/35 hover:bg-civic-cyan/[0.11]',
+    'border border-[#0D9488]/25 bg-[#0D9488]/[0.08] text-[#0F766E] hover:border-[#0D9488]/45 hover:bg-[#0D9488]/[0.14] active:scale-[0.985]',
   danger:
-    'border border-civic-rose/25 bg-civic-rose/[0.09] text-civic-rose hover:border-civic-rose/40 hover:bg-civic-rose/[0.14]',
+    'border border-[#E11D48]/25 bg-[#E11D48]/[0.07] text-[#BE123C] hover:border-[#E11D48]/45 hover:bg-[#E11D48]/[0.14] active:scale-[0.985]',
 }
 
 const sizes: Record<ButtonSize, string> = {
-  sm: 'h-8 gap-1.5 rounded-md px-3 text-[11.5px]',
-  md: 'h-9 gap-2 rounded-lg px-3.5 text-[12px]',
-  lg: 'h-11 gap-2 rounded-lg px-5 text-[13px]',
-  icon: 'h-8 w-8 rounded-lg',
+  sm: 'h-9 gap-1.5 rounded-full px-4 text-[13px]',
+  md: 'h-10 gap-2 rounded-full px-5 text-[14px]',
+  lg: 'h-11 gap-2.5 rounded-full px-6 text-[15px]',
+  icon: 'h-9 w-9 rounded-full',
 }
 
 export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button(
@@ -49,8 +50,9 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
   return (
     <button
       ref={ref}
+      data-magnetic={variant === 'primary' ? 'true' : undefined}
       className={cn(
-        'focus-ring inline-flex select-none items-center justify-center whitespace-nowrap font-medium transition-all duration-150 disabled:pointer-events-none disabled:opacity-40',
+        'focus-ring inline-flex select-none items-center justify-center whitespace-nowrap font-medium transition-all duration-200 disabled:pointer-events-none disabled:opacity-40',
         variants[variant],
         sizes[size],
         className,
@@ -64,23 +66,24 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
         leadingIcon && <span className="flex shrink-0 items-center">{leadingIcon}</span>
       )}
       {children}
-      {!loading && trailingIcon && <span className="flex shrink-0 items-center">{trailingIcon}</span>}
+      {!loading && trailingIcon && (
+        <span className="flex shrink-0 items-center">{trailingIcon}</span>
+      )}
     </button>
   )
 })
 
-export function IconButton({
-  label,
-  className,
-  children,
-  ...props
-}: ButtonHTMLAttributes<HTMLButtonElement> & { label: string }) {
+export const IconButton = forwardRef<
+  HTMLButtonElement,
+  ButtonHTMLAttributes<HTMLButtonElement> & { label: string }
+>(function IconButton({ label, className, children, ...props }, ref) {
   return (
     <button
+      ref={ref}
       aria-label={label}
       title={label}
       className={cn(
-        'focus-ring inline-flex h-8 w-8 items-center justify-center rounded-lg text-slate-400 transition hover:bg-white/[0.055] hover:text-slate-100',
+        'focus-ring inline-flex h-8 w-8 items-center justify-center rounded-full text-[#57534E] transition hover:bg-[#EFEDE7] hover:text-[#141413]',
         className,
       )}
       {...props}
@@ -88,4 +91,4 @@ export function IconButton({
       {children}
     </button>
   )
-}
+})

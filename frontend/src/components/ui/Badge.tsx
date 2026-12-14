@@ -16,14 +16,14 @@ export function SeverityPill({
   return (
     <span
       className={cn(
-        'inline-flex h-[21px] items-center gap-1.5 rounded-[5px] border px-1.5 font-mono text-[9px] font-medium uppercase tracking-[0.08em]',
+        'inline-flex h-[24px] items-center gap-1.5 rounded-md border px-2 font-mono text-[11px] font-semibold uppercase tracking-[0.06em]',
         meta.text,
         meta.bg,
         meta.border,
         className,
       )}
     >
-      {showDot && <span className="h-1 w-1 rounded-full bg-current shadow-[0_0_5px_currentColor]" />}
+      {showDot && <span className="h-1.5 w-1.5 rounded-full bg-current shadow-[0_0_6px_currentColor]" />}
       {meta.label}
     </span>
   )
@@ -40,14 +40,14 @@ export function StatusPill({
   return (
     <span
       className={cn(
-        'inline-flex h-[21px] items-center gap-1.5 rounded-[5px] border px-1.5 text-[9.5px] font-medium',
+        'inline-flex h-[24px] items-center gap-1.5 rounded-md border px-2 text-[11.5px] font-medium',
         meta.text,
         meta.bg,
         meta.border,
         className,
       )}
     >
-      <span className={cn('h-1 w-1 rounded-full bg-current', status === 'In Progress' && 'animate-pulse')} />
+      <span className={cn('h-1.5 w-1.5 rounded-full bg-current', status === 'In Progress' && 'animate-pulse')} />
       {meta.label}
     </span>
   )
@@ -57,23 +57,23 @@ export function DemoTag({ className }: { className?: string }) {
   return (
     <span
       className={cn(
-        'inline-flex h-[19px] items-center gap-1.5 rounded border border-civic-amber/15 bg-civic-amber/[0.055] px-1.5 font-mono text-[8px] uppercase tracking-[0.14em] text-civic-amber/80',
+        'inline-flex h-[24px] items-center gap-1.5 rounded-full border border-[#D97706]/25 bg-[#D97706]/[0.08] px-2.5 font-mono text-[11px] font-medium uppercase tracking-[0.08em] text-[#B45309]',
         className,
       )}
-      title="Generated from the deterministic CivicOS demo dataset"
+      title="Generated from the deterministic URBANTIQ demo dataset"
     >
-      <span className="h-1 w-1 rounded-full bg-civic-amber/80" />
+      <span className="h-1.5 w-1.5 rounded-full bg-[#D97706]" />
       Demo data
     </span>
   )
 }
 
-export function LiveTag({ label = 'Live simulation' }: { label?: string }) {
+export function LiveTag({ label = 'Live telemetry' }: { label?: string }) {
   return (
-    <span className="inline-flex h-[19px] items-center gap-1.5 rounded border border-civic-green/15 bg-civic-green/[0.055] px-1.5 font-mono text-[8px] uppercase tracking-[0.13em] text-civic-green/85">
+    <span className="inline-flex h-[24px] items-center gap-1.5 rounded-full border border-[#0D9488]/25 bg-[#0D9488]/[0.08] px-2.5 font-mono text-[11px] font-medium uppercase tracking-[0.08em] text-[#0F766E]">
       <span className="relative flex h-1.5 w-1.5">
-        <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-civic-green/70" />
-        <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-civic-green" />
+        <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#0D9488]/75" />
+        <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-[#0D9488]" />
       </span>
       {label}
     </span>
@@ -90,17 +90,17 @@ export function SignalBadge({
   className?: string
 }) {
   const tones = {
-    cyan: 'border-civic-cyan/18 bg-civic-cyan/[0.065] text-civic-cyan',
-    indigo: 'border-civic-indigo/18 bg-civic-indigo/[0.065] text-civic-indigo',
-    green: 'border-civic-green/18 bg-civic-green/[0.065] text-civic-green',
-    amber: 'border-civic-amber/18 bg-civic-amber/[0.065] text-civic-amber',
-    rose: 'border-civic-rose/18 bg-civic-rose/[0.065] text-civic-rose',
-    slate: 'border-white/[0.08] bg-white/[0.035] text-slate-400',
+    cyan: 'border-civic-cyan/25 bg-civic-cyan/[0.09] text-civic-cyan',
+    indigo: 'border-civic-indigo/25 bg-civic-indigo/[0.09] text-civic-indigo',
+    green: 'border-civic-green/25 bg-civic-green/[0.09] text-civic-green',
+    amber: 'border-civic-amber/25 bg-civic-amber/[0.09] text-civic-amber',
+    rose: 'border-civic-rose/25 bg-civic-rose/[0.09] text-civic-rose',
+    slate: 'border-white/[0.1] bg-white/[0.04] text-slate-300',
   }
   return (
     <span
       className={cn(
-        'inline-flex h-[20px] items-center gap-1.5 rounded border px-1.5 font-mono text-[8.5px] uppercase tracking-[0.1em]',
+        'inline-flex h-[24px] items-center gap-1.5 rounded-md border px-2 font-mono text-[11px] font-medium uppercase tracking-[0.06em]',
         tones[tone],
         className,
       )}

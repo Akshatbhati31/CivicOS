@@ -57,7 +57,7 @@ export function Modal({
           transition={{ duration: 0.16 }}
         >
           <div
-            className="absolute inset-0 bg-[#020509]/80 backdrop-blur-[3px]"
+            className="absolute inset-0 bg-[#141413]/30 backdrop-blur-[3px]"
             onClick={onClose}
             aria-hidden="true"
           />
@@ -66,7 +66,7 @@ export function Modal({
             aria-modal="true"
             aria-label={title}
             className={cn(
-              'panel relative z-10 max-h-[88vh] w-full overflow-hidden rounded-xl border-white/[0.1] bg-[#0b121c]/95 shadow-[0_40px_120px_-20px_rgba(0,0,0,0.9)]',
+              'panel relative z-10 max-h-[88vh] w-full overflow-hidden rounded-2xl border-[#E6E4DD] bg-white shadow-panel-lg',
               widths[size],
               className,
             )}
@@ -75,12 +75,14 @@ export function Modal({
             exit={{ opacity: 0, y: 8, scale: 0.99 }}
             transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
           >
-            <div className="flex items-start justify-between gap-4 border-b border-white/[0.065] px-5 py-4">
+            <div className="flex items-start justify-between gap-4 border-b border-[#EFEDE7] px-6 py-4">
               <div>
-                {eyebrow && <div className="eyebrow mb-1.5 text-civic-cyan/70">{eyebrow}</div>}
-                <h2 className="text-[16px] font-medium tracking-[-0.02em] text-slate-100">{title}</h2>
+                {eyebrow && <div className="eyebrow mb-1.5 text-[#0D9488]">{eyebrow}</div>}
+                <h2 className="font-display text-[20px] font-semibold tracking-[-0.02em] text-[#141413]">
+                  {title}
+                </h2>
                 {description && (
-                  <p className="mt-1 max-w-md text-[11.5px] leading-relaxed text-slate-500">
+                  <p className="mt-1 max-w-md text-[13px] leading-relaxed text-[#57534E]">
                     {description}
                   </p>
                 )}

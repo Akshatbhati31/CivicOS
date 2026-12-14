@@ -1,10 +1,29 @@
-import type { HTMLAttributes, ReactNode } from 'react'
+import type { HTMLAttributes, MouseEvent, ReactNode } from 'react'
 import { ArrowUpRight } from 'lucide-react'
 import { cn } from '@/lib/utils'
 
-export function Panel({ className, children, ...props }: HTMLAttributes<HTMLDivElement>) {
+export function Panel({
+  className,
+  children,
+  interactive = false,
+  onMouseMove,
+  ...props
+}: HTMLAttributes<HTMLDivElement> & { interactive?: boolean }) {
+  const handleMouseMove = (event: MouseEvent<HTMLDivElement>) => {
+    if (interactive) {
+      const rect = event.currentTarget.getBoundingClientRect()
+      event.currentTarget.style.setProperty('--mx', `${event.clientX - rect.left}px`)
+      event.currentTarget.style.setProperty('--my', `${event.clientY - rect.top}px`)
+    }
+    onMouseMove?.(event)
+  }
+
   return (
-    <div className={cn('panel', className)} {...props}>
+    <div
+      onMouseMove={handleMouseMove}
+      className={cn(interactive ? 'spotlight-card panel-interactive' : 'panel', className)}
+      {...props}
+    >
       {children}
     </div>
   )
@@ -26,13 +45,13 @@ export function PanelHeader({
   return (
     <div className={cn('panel-header relative z-10', className)}>
       <div className="min-w-0">
-        {eyebrow && <div className="eyebrow mb-1.5">{eyebrow}</div>}
-        <div className="flex items-baseline gap-2.5">
-          <h2 className="truncate text-[12.5px] font-medium tracking-[-0.01em] text-slate-200">
-            {title}
-          </h2>
+        {eyebrow && <div className="eyebrow mb-1">{eyebrow}</div>}
+        <div className="flex flex-wrap items-baseline gap-2.5">
+          <h2 className="heading-card truncate">{title}</h2>
           {description && (
-            <span className="hidden truncate text-[10px] text-slate-500 xl:block">{description}</span>
+            <span className="hidden truncate text-[12.5px] text-[#78716C] xl:block">
+              {description}
+            </span>
           )}
         </div>
       </div>
@@ -55,12 +74,12 @@ export function TextLink({
       type="button"
       onClick={onClick}
       className={cn(
-        'focus-ring inline-flex items-center gap-1 text-[10px] font-medium text-slate-400 transition hover:text-civic-cyan',
+        'focus-ring inline-flex items-center gap-1 text-[13px] font-medium text-slate-300 transition hover:text-civic-cyan',
         className,
       )}
     >
       {children}
-      <ArrowUpRight className="h-3 w-3" />
+      <ArrowUpRight className="h-3.5 w-3.5" />
     </button>
   )
 }

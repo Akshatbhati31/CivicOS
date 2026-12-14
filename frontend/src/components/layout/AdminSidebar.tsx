@@ -1,20 +1,19 @@
-import { NavLink } from 'react-router-dom'
+import { NavLink, useNavigate } from 'react-router-dom'
+import { motion } from 'framer-motion'
 import {
   BarChart3,
   BrainCircuit,
   ChevronRight,
-  CircleHelp,
   Database,
   FileText,
   LayoutDashboard,
   Map,
-  RotateCcw,
   Settings,
-  ShieldCheck,
   SlidersHorizontal,
   X,
 } from 'lucide-react'
 import { Logo } from '@/components/brand/Logo'
+import { useAuth } from '@/context/AuthContext'
 import { useCivicData } from '@/context/CivicDataContext'
 import { cn } from '@/lib/utils'
 
@@ -48,14 +47,16 @@ export function AdminSidebar({
   open: boolean
   onClose: () => void
 }) {
-  const { issues, resetDemo } = useCivicData()
+  const { issues, isLiveBackend, backendIssuesCount } = useCivicData()
+  const { backendReachable, databaseReady } = useAuth()
+  const navigate = useNavigate()
   const openCount = issues.filter((issue) => issue.status !== 'Resolved').length
 
   return (
     <>
       <div
         className={cn(
-          'fixed inset-0 z-40 bg-black/60 backdrop-blur-sm transition-opacity lg:hidden',
+          'fixed inset-0 z-40 bg-black/65 backdrop-blur-sm transition-opacity lg:hidden',
           open ? 'opacity-100' : 'pointer-events-none opacity-0',
         )}
         onClick={onClose}
@@ -63,51 +64,30 @@ export function AdminSidebar({
       />
       <aside
         className={cn(
-          'fixed inset-y-0 left-0 z-50 flex w-[240px] flex-col border-r border-white/[0.065] bg-[#080d15]/95 backdrop-blur-2xl transition-transform duration-300 ease-out lg:translate-x-0',
+          'fixed inset-y-0 left-0 z-50 flex w-[264px] flex-col border-r border-white/[0.08] bg-[#060913]/95 backdrop-blur-2xl transition-transform duration-300 ease-out lg:translate-x-0',
           open ? 'translate-x-0' : '-translate-x-full',
         )}
       >
-        <div className="flex h-[62px] shrink-0 items-center justify-between px-5">
-          <NavLink to="/" className="focus-ring rounded" aria-label="CivicOS home">
+        <div className="flex h-[68px] shrink-0 items-center justify-between px-5">
+          <NavLink to="/" className="focus-ring rounded" aria-label="URBANTIQ home">
             <Logo />
           </NavLink>
           <button
             onClick={onClose}
-            className="grid h-8 w-8 place-items-center rounded-lg text-slate-500 hover:bg-white/5 hover:text-slate-200 lg:hidden"
+            className="grid h-9 w-9 place-items-center rounded-lg text-slate-400 hover:bg-white/5 hover:text-white lg:hidden"
             aria-label="Close navigation"
           >
-            <X className="h-4 w-4" />
+            <X className="h-5 w-5" />
           </button>
         </div>
 
-        <div className="mx-3 mb-4 rounded-lg border border-white/[0.07] bg-white/[0.022] p-3">
-          <div className="flex items-start justify-between">
-            <div>
-              <div className="eyebrow mb-1.5">Active command</div>
-              <div className="flex items-center gap-2 text-[12px] font-medium text-slate-200">
-                <span className="relative flex h-1.5 w-1.5">
-                  <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-civic-green/60" />
-                  <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-civic-green" />
-                </span>
-                Bengaluru Metro
-              </div>
-              <div className="mt-1 font-mono text-[8.5px] uppercase tracking-[0.12em] text-slate-600">
-                BLR-01 · Metro core
-              </div>
-            </div>
-            <span className="rounded border border-civic-cyan/15 bg-civic-cyan/[0.05] px-1.5 py-0.5 font-mono text-[7.5px] uppercase tracking-[0.12em] text-civic-cyan/70">
-              Live
-            </span>
-          </div>
-        </div>
-
-        <nav className="min-h-0 flex-1 overflow-y-auto px-3">
+        <nav className="min-h-0 flex-1 overflow-y-auto px-3.5 pt-3">
           {NAV_SECTIONS.map((section) => (
-            <div key={section.label} className="mb-5">
-              <div className="mb-1.5 px-2.5 font-mono text-[8px] uppercase tracking-[0.2em] text-slate-600">
+            <div key={section.label} className="mb-7">
+              <div className="mb-2.5 px-3 font-mono text-[11px] font-semibold uppercase tracking-[0.16em] text-slate-500">
                 {section.label}
               </div>
-              <div className="space-y-0.5">
+              <div className="space-y-1.5">
                 {section.items.map((item) => {
                   const Icon = item.icon
                   return (
@@ -118,46 +98,55 @@ export function AdminSidebar({
                       onClick={onClose}
                       className={({ isActive }) =>
                         cn(
-                          'focus-ring group relative flex h-[35px] items-center gap-2.5 rounded-md px-2.5 text-[11.5px] font-medium transition-all duration-150',
+                          'focus-ring group relative flex h-[42px] items-center gap-3 rounded-xl px-3 text-[14.5px] font-medium transition-all duration-150',
                           isActive
-                            ? 'bg-civic-cyan/[0.075] text-slate-100'
-                            : 'text-slate-500 hover:bg-white/[0.035] hover:text-slate-300',
+                            ? 'text-white'
+                            : 'text-slate-400 hover:bg-white/[0.045] hover:text-slate-100',
                         )
                       }
                     >
                       {({ isActive }) => (
                         <>
                           {isActive && (
-                            <span className="absolute -left-3 top-1/2 h-4 w-[2px] -translate-y-1/2 rounded-r bg-civic-cyan shadow-[0_0_10px_rgba(56,189,248,0.65)]" />
+                            <motion.span
+                              layoutId="sidebar-active-bg"
+                              transition={{ type: 'spring', stiffness: 360, damping: 30 }}
+                              className="absolute inset-0 -z-10 rounded-xl border border-civic-cyan/25 bg-gradient-to-r from-civic-cyan/[0.14] to-civic-indigo/[0.07] shadow-[0_0_28px_-12px_rgba(34,211,238,0.55)]"
+                            />
+                          )}
+                          {isActive && (
+                            <span className="absolute -left-3.5 top-1/2 h-5 w-[3px] -translate-y-1/2 rounded-r bg-civic-cyan shadow-[0_0_12px_rgba(34,211,238,0.85)]" />
                           )}
                           <Icon
                             className={cn(
-                              'h-[15px] w-[15px] shrink-0 transition-colors',
-                              isActive ? 'text-civic-cyan' : 'text-slate-600 group-hover:text-slate-400',
+                              'h-[18px] w-[18px] shrink-0 transition-colors',
+                              isActive
+                                ? 'text-civic-cyan'
+                                : 'text-slate-400 group-hover:text-slate-200',
                             )}
-                            strokeWidth={1.7}
+                            strokeWidth={1.8}
                           />
-                          <span className="flex-1">{item.label}</span>
+                          <span className="flex-1 truncate">{item.label}</span>
                           {'badge' in item && item.badge === 'open' && (
                             <span
                               className={cn(
-                                'min-w-[20px] rounded px-1 py-0.5 text-center font-mono text-[8.5px]',
+                                'min-w-[26px] rounded-md px-1.5 py-0.5 text-center font-mono text-[11px] font-semibold',
                                 isActive
-                                  ? 'bg-civic-cyan/15 text-civic-cyan'
-                                  : 'bg-white/[0.05] text-slate-500',
+                                  ? 'bg-civic-cyan/20 text-civic-cyan'
+                                  : 'bg-white/[0.07] text-slate-300',
                               )}
                             >
                               {openCount}
                             </span>
                           )}
                           {'signal' in item && item.signal && (
-                            <span className="relative flex h-1.5 w-1.5">
-                              <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-civic-cyan/50" />
-                              <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-civic-cyan/80" />
+                            <span className="relative flex h-2 w-2">
+                              <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-civic-cyan/60" />
+                              <span className="relative inline-flex h-2 w-2 rounded-full bg-civic-cyan" />
                             </span>
                           )}
                           {isActive && !('badge' in item) && !('signal' in item) && (
-                            <ChevronRight className="h-3 w-3 text-civic-cyan/50" />
+                            <ChevronRight className="h-4 w-4 text-civic-cyan/70" />
                           )}
                         </>
                       )}
@@ -169,40 +158,33 @@ export function AdminSidebar({
           ))}
         </nav>
 
-        <div className="shrink-0 space-y-2 border-t border-white/[0.06] p-3">
-          <div className="rounded-lg border border-civic-amber/[0.12] bg-civic-amber/[0.035] p-2.5">
-            <div className="flex items-center gap-2">
-              <Database className="h-3 w-3 text-civic-amber/70" />
-              <span className="font-mono text-[8px] uppercase tracking-[0.14em] text-civic-amber/70">
-                Demo environment
-              </span>
+        <div className="shrink-0 border-t border-white/[0.07] px-4 py-3.5">
+          <button
+            type="button"
+            onClick={() => {
+              onClose()
+              navigate('/dashboard/settings')
+            }}
+            className="focus-ring flex w-full items-center justify-between gap-2.5 rounded-xl border border-white/[0.08] bg-white/[0.025] px-3 py-2.5 text-left transition hover:border-civic-cyan/25 hover:bg-white/[0.045]"
+          >
+            <div className="flex min-w-0 items-center gap-2.5">
+              <Database
+                className={cn(
+                  'h-4 w-4 shrink-0',
+                  isLiveBackend ? 'text-civic-green' : backendReachable ? 'text-civic-cyan' : 'text-civic-amber',
+                )}
+              />
+              <div className="min-w-0">
+                <div className="truncate font-mono text-[11px] font-semibold uppercase tracking-[0.07em] text-slate-200">
+                  {isLiveBackend ? 'PostgreSQL synced' : databaseReady ? 'API Ready' : 'Demo mode'}
+                </div>
+                <div className="truncate text-[11.5px] text-slate-400">
+                  {isLiveBackend ? `${backendIssuesCount} DB rows` : `${openCount} open in scope`}
+                </div>
+              </div>
             </div>
-            <p className="mt-1.5 text-[9.5px] leading-relaxed text-slate-600">
-              Deterministic sample data. No production systems connected.
-            </p>
-            <button
-              onClick={resetDemo}
-              className="focus-ring mt-2 flex items-center gap-1.5 rounded text-[9px] font-medium text-slate-500 transition hover:text-slate-300"
-            >
-              <RotateCcw className="h-2.5 w-2.5" />
-              Restore seed data
-            </button>
-          </div>
-          <div className="flex items-center justify-between px-1 py-1">
-            <div className="flex items-center gap-1.5">
-              <ShieldCheck className="h-3 w-3 text-civic-green/65" />
-              <span className="font-mono text-[7.5px] uppercase tracking-[0.12em] text-slate-600">
-                Engine nominal
-              </span>
-            </div>
-            <button
-              className="text-slate-600 transition hover:text-slate-300"
-              aria-label="Help and documentation"
-              title="Help and documentation"
-            >
-              <CircleHelp className="h-3.5 w-3.5" />
-            </button>
-          </div>
+            <ChevronRight className="h-4 w-4 shrink-0 text-slate-500" />
+          </button>
         </div>
       </aside>
     </>
