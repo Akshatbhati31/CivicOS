@@ -84,7 +84,7 @@ export function DashboardOverview() {
   const exportBrief = () => {
     const lines = [
       'URBANTIQ — Urban Operations Brief',
-      `Jurisdiction: ${selectedArea === 'All Areas' ? `${city.name} Metropolitan` : selectedArea}`,
+      `Jurisdiction: ${!selectedArea || selectedArea === 'All Areas' ? `${city.name} Metropolitan` : selectedArea}`,
       `Generated: ${formatDate(new Date().toISOString())}`,
       '',
       `City Risk Index: ${risk}/100`,
@@ -118,8 +118,10 @@ export function DashboardOverview() {
     risk >= 65 ? '#E11D48' : risk >= 40 ? '#D97706' : '#0D9488'
   const riskLabel =
     risk >= 65 ? 'Elevated load' : risk >= 40 ? 'Moderate load' : 'Nominal'
-  const scopeLabel =
-    selectedArea === 'All Areas' ? `${city.name} Metropolitan` : selectedArea
+  const headingTitle =
+    !selectedArea || selectedArea === 'All Areas'
+      ? 'Citywide Intelligence'
+      : `${selectedArea} Intelligence`
   const closurePct = issues.length
     ? Math.round((resolved.length / issues.length) * 100)
     : 0
@@ -128,7 +130,7 @@ export function DashboardOverview() {
     <div className="space-y-10">
       <PageHeader
         eyebrow="Urban Intelligence · Overview"
-        title={`${scopeLabel} Pulse`}
+        title={headingTitle}
         description="A calm, high-signal view of urban infrastructure health, priority field interventions, and resolution momentum."
         meta={
           <div className="flex flex-wrap items-center gap-2.5 text-xs text-[#78716C]">

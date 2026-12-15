@@ -94,7 +94,7 @@ export function AnalyticsPage() {
         eyebrow="Performance & Trends · Civic Analytics"
         title="Analytics"
         description={`SLA compliance, resolution velocity, and unit economics across ${
-          selectedArea === 'All Areas' ? 'all city wards' : selectedArea
+          !selectedArea || selectedArea === 'All Areas' ? 'all city wards' : selectedArea
         }.`}
         actions={
           <>

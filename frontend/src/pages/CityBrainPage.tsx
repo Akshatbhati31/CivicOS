@@ -235,7 +235,7 @@ export function CityBrainPage() {
         eyebrow="AI Intelligence · Pattern Synthesis"
         title="AI Insights"
         description={`Spatial clustering, ward exposure scoring, and operational reasoning across ${
-          selectedArea === 'All Areas' ? 'all city wards' : selectedArea
+          !selectedArea || selectedArea === 'All Areas' ? 'all city wards' : selectedArea
         }.`}
       />
 

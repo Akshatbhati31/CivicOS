@@ -132,7 +132,7 @@ export function LiveMapPage() {
         eyebrow="Spatial Intelligence · Live Map"
         title="City Intelligence"
         description={`Interactive signal topography across ${
-          selectedArea === 'All Areas' ? CITY.name : selectedArea
+          !selectedArea || selectedArea === 'All Areas' ? CITY.name : selectedArea
         } — ${formatNumber(open.length)} active signals, ${formatNumber(critical.length)} critical, ${availableTeams.length}/${teams.length} crews on shift.`}
         meta={
           <div className="flex flex-wrap items-center gap-2.5 text-xs text-[#78716C]">
