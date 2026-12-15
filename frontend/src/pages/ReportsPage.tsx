@@ -198,7 +198,7 @@ export function ReportsPage() {
         eyebrow="Civic Operations · Reports"
         title="Civic Reports"
         description={`Track, triage, and dispatch infrastructure reports across ${
-          selectedArea === 'All Areas' ? 'all city wards' : selectedArea
+          !selectedArea || selectedArea === 'All Areas' ? 'all city wards' : selectedArea
         }.`}
         actions={
           <>

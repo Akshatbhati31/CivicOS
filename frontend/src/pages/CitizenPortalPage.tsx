@@ -91,42 +91,37 @@ export function CitizenPortalPage() {
   }
 
   return (
-    <div className="relative min-h-screen overflow-x-clip bg-ink-950">
+    <div className="relative min-h-screen overflow-x-clip bg-[#F6F5F0] text-[#141413]">
       <ScrollProgressBar />
 
-      <div className="pointer-events-none fixed inset-0 z-0 overflow-hidden" aria-hidden="true">
-        <div className="aurora-mesh absolute inset-0 opacity-75" />
-        <div className="dot-grid absolute inset-0 opacity-[0.18] [mask-image:linear-gradient(to_bottom,black,transparent)]" />
-      </div>
-
-      <header className="sticky top-0 z-30 border-b border-white/[0.08] bg-ink-950/[0.9] backdrop-blur-xl">
-        <div className="mx-auto flex h-[64px] max-w-[1280px] items-center justify-between px-5 lg:px-8">
-          <Link to="/" aria-label="URBANTIQ home" className="focus-ring rounded">
-            <Logo />
+      <header className="sticky top-4 z-30 mx-auto max-w-[1280px] px-4 sm:px-6 lg:px-8">
+        <div className="flex h-[58px] items-center justify-between rounded-full border border-[#E6E4DD] bg-white/85 px-4 shadow-float backdrop-blur-xl sm:px-6">
+          <Link to="/" aria-label="URBANTIQ home" className="focus-ring rounded-full py-1">
+            <Logo size="sm" />
           </Link>
-          <div className="flex items-center gap-3 sm:gap-4">
-            <span className="hidden items-center gap-2 font-mono text-[11.5px] uppercase tracking-[0.09em] text-slate-400 md:flex">
-              <MapPin className="h-3.5 w-3.5 text-civic-cyan" />
+          <div className="flex items-center gap-2.5 sm:gap-3.5">
+            <span className="hidden items-center gap-2 font-mono text-[11px] uppercase tracking-[0.09em] text-[#78716C] md:flex">
+              <MapPin className="h-3.5 w-3.5 text-[#0D9488]" />
               {city.name} · Citizen channel
             </span>
             <button
               onClick={() => setAuthOpen(true)}
-              className="focus-ring flex h-9 items-center gap-2 rounded-lg border border-white/[0.1] bg-white/[0.04] px-3.5 text-[13.5px] font-medium text-slate-200 transition hover:border-civic-cyan/35 hover:text-white"
+              className="focus-ring flex h-9 items-center gap-2 rounded-full border border-[#E6E4DD] bg-[#FAF9F6] px-3.5 text-[13px] font-medium text-[#141413] transition hover:border-[#0D9488]/40"
             >
               {isAuthenticated && user ? (
                 <>
-                  <span className="h-2 w-2 rounded-full bg-civic-green shadow-[0_0_8px_#34D399]" />
+                  <span className="h-2 w-2 rounded-full bg-[#059669]" />
                   <span className="max-w-[120px] truncate">{user.full_name}</span>
                 </>
               ) : (
                 <>
-                  <UserRound className="h-3.5 w-3.5 text-civic-cyan" />
+                  <UserRound className="h-3.5 w-3.5 text-[#0D9488]" />
                   <span>{databaseReady ? 'Sign in to save' : 'Account'}</span>
                 </>
               )}
             </button>
             <Link to="/dashboard">
-              <Button variant="secondary" size="md">
+              <Button variant="primary" size="sm">
                 City dashboard
               </Button>
             </Link>
@@ -137,23 +132,21 @@ export function CitizenPortalPage() {
       <main className="relative z-10 mx-auto max-w-[1280px] px-5 pb-20 pt-10 lg:px-8 lg:pt-14">
         <div className="mb-9 grid gap-10 lg:grid-cols-[0.82fr_1.18fr] lg:items-start lg:gap-14">
           <ScrollBlurReveal className="lg:pt-3">
-            <div className="eyebrow mb-3.5 flex items-center gap-2.5">
-              <span className="rounded border border-civic-cyan/30 bg-civic-cyan/[0.1] px-2 py-0.5 text-civic-cyan">
+            <div className="eyebrow mb-3.5 flex items-center gap-2.5 text-[#0F766E]">
+              <span className="rounded-full border border-[#0D9488]/30 bg-[#0D9488]/[0.08] px-2.5 py-0.5 text-[#0F766E]">
                 Citizen portal
               </span>
-              <span className="h-px w-5 bg-civic-cyan/40" />
+              <span className="h-px w-5 bg-[#0D9488]/40" />
               Public infrastructure channel
             </div>
-            <h1 className="heading-display text-[36px] font-bold leading-[1.06] text-white sm:text-[46px]">
+            <h1 className="font-display text-[36px] font-bold leading-[1.06] tracking-[-0.035em] text-[#141413] sm:text-[46px]">
               Every report
               <br />
               makes the city
               <br />
-              <span className="bg-gradient-to-r from-white via-[#d4f2ff] to-civic-cyan bg-clip-text text-transparent">
-                smarter.
-              </span>
+              <span className="text-[#0D9488]">smarter.</span>
             </h1>
-            <p className="mt-5 max-w-[440px] text-[15px] leading-[1.75] text-slate-300">
+            <p className="mt-5 max-w-[440px] text-[15px] leading-[1.75] text-[#57534E]">
               Report a pothole, water leak, waste blackspot or failed streetlight. Your report becomes
               a structured signal that city teams verify, cluster and resolve.
             </p>
@@ -179,12 +172,12 @@ export function CitizenPortalPage() {
                 const Icon = item.icon
                 return (
                   <div key={item.title} className="flex gap-3.5">
-                    <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl border border-white/[0.1] bg-white/[0.04] text-civic-cyan">
+                    <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl border border-[#E6E4DD] bg-white text-[#0D9488] shadow-sm">
                       <Icon className="h-4 w-4" strokeWidth={1.7} />
                     </span>
                     <div>
-                      <div className="text-[14.5px] font-medium text-slate-100">{item.title}</div>
-                      <div className="mt-0.5 text-[13px] leading-relaxed text-slate-400">
+                      <div className="text-[14.5px] font-semibold text-[#141413]">{item.title}</div>
+                      <div className="mt-0.5 text-[13px] leading-relaxed text-[#57534E]">
                         {item.copy}
                       </div>
                     </div>
@@ -193,17 +186,17 @@ export function CitizenPortalPage() {
               })}
             </div>
 
-            <div className="mt-8 rounded-2xl border border-white/[0.09] bg-white/[0.025] p-4.5 backdrop-blur-md">
+            <div className="mt-8 rounded-2xl border border-[#E6E4DD] bg-white p-5 shadow-panel">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
-                  <Database className="h-4 w-4 text-civic-cyan" />
-                  <span className="text-[14px] font-medium text-slate-100">
+                  <Database className="h-4 w-4 text-[#0D9488]" />
+                  <span className="text-[14px] font-semibold text-[#141413]">
                     Persistence mode
                   </span>
                 </div>
                 {isLiveBackend ? <LiveTag label="PostgreSQL" /> : <DemoTag />}
               </div>
-              <p className="mt-2.5 text-[12.5px] leading-relaxed text-slate-400">
+              <p className="mt-2.5 text-[12.5px] leading-relaxed text-[#57534E]">
                 {isLiveBackend
                   ? `Signed in as ${user?.full_name}. Reports submit directly to Neon PostgreSQL via POST /api/complaints.`
                   : databaseReady
@@ -223,10 +216,10 @@ export function CitizenPortalPage() {
               )}
             </div>
 
-            <div className="mt-4 rounded-2xl border border-white/[0.08] bg-white/[0.02] p-4.5">
+            <div className="mt-4 rounded-2xl border border-[#E6E4DD] bg-white/80 p-5">
               <div className="flex items-center gap-2">
-                <CircleHelp className="h-4 w-4 text-slate-400" />
-                <span className="text-[14px] font-medium text-slate-200">What happens next?</span>
+                <CircleHelp className="h-4 w-4 text-[#78716C]" />
+                <span className="text-[14px] font-semibold text-[#141413]">What happens next?</span>
               </div>
               <div className="mt-3 space-y-2.5">
                 {[
@@ -234,8 +227,8 @@ export function CitizenPortalPage() {
                   'City AI checks category, severity and nearby signals.',
                   'An operator verifies and dispatches the right crew.',
                 ].map((step, index) => (
-                  <div key={step} className="flex items-center gap-2.5 text-[12.5px] text-slate-400">
-                    <span className="grid h-5 w-5 shrink-0 place-items-center rounded-full border border-white/[0.1] font-mono text-[11px] text-slate-300">
+                  <div key={step} className="flex items-center gap-2.5 text-[12.5px] text-[#57534E]">
+                    <span className="grid h-5 w-5 shrink-0 place-items-center rounded-full border border-[#E6E4DD] bg-[#FAF9F6] font-mono text-[11px] font-medium text-[#141413]">
                       {index + 1}
                     </span>
                     {step}
@@ -246,14 +239,14 @@ export function CitizenPortalPage() {
           </ScrollBlurReveal>
 
           <ScrollBlurReveal delay={0.08} className="min-w-0">
-            <div className="mb-4 inline-flex items-center gap-1 rounded-xl border border-white/[0.09] bg-white/[0.03] p-1 backdrop-blur-md">
+            <div className="mb-4 inline-flex items-center gap-1 rounded-full border border-[#E6E4DD] bg-white p-1 shadow-sm">
               <button
                 onClick={() => switchTab('report')}
                 className={cn(
-                  'flex h-9 items-center gap-2 rounded-lg px-4 text-[14px] font-medium transition',
+                  'flex h-9 items-center gap-2 rounded-full px-4 text-[13.5px] font-medium transition',
                   activeTab === 'report'
-                    ? 'bg-civic-cyan/15 text-civic-cyan shadow-[inset_0_1px_0_rgba(255,255,255,0.1)]'
-                    : 'text-slate-400 hover:text-slate-100',
+                    ? 'bg-[#141413] text-white'
+                    : 'text-[#57534E] hover:text-[#141413]',
                 )}
               >
                 <Camera className="h-4 w-4" /> Report an issue
@@ -261,15 +254,15 @@ export function CitizenPortalPage() {
               <button
                 onClick={() => switchTab('track')}
                 className={cn(
-                  'flex h-9 items-center gap-2 rounded-lg px-4 text-[14px] font-medium transition',
+                  'flex h-9 items-center gap-2 rounded-full px-4 text-[13.5px] font-medium transition',
                   activeTab === 'track'
-                    ? 'bg-civic-cyan/15 text-civic-cyan shadow-[inset_0_1px_0_rgba(255,255,255,0.1)]'
-                    : 'text-slate-400 hover:text-slate-100',
+                    ? 'bg-[#141413] text-white'
+                    : 'text-[#57534E] hover:text-[#141413]',
                 )}
               >
                 <FileSearch className="h-4 w-4" /> Track my reports
                 {myIssueIds.length > 0 && (
-                  <span className="ml-0.5 rounded bg-civic-cyan/20 px-2 py-0.5 font-mono text-[11px] text-civic-cyan">
+                  <span className="ml-0.5 rounded-full bg-[#0D9488]/20 px-2 py-0.5 font-mono text-[11px] text-[#0D9488]">
                     {myIssueIds.length}
                   </span>
                 )}
@@ -308,16 +301,16 @@ export function CitizenPortalPage() {
         </div>
       </main>
 
-      <footer className="relative z-10 border-t border-white/[0.06] bg-[#060911]/85 backdrop-blur-xl">
+      <footer className="relative z-10 border-t border-[#E6E4DD] bg-white/85 backdrop-blur-xl">
         <div className="mx-auto flex max-w-[1280px] flex-wrap items-center justify-between gap-4 px-5 py-5 lg:px-8">
-          <div className="flex items-center gap-3 font-mono text-[11.5px] uppercase tracking-[0.09em] text-zinc-400">
+          <div className="flex items-center gap-3 font-mono text-[11.5px] uppercase tracking-[0.09em] text-[#78716C]">
             <span>© 2026 URBANTIQ</span>
-            <span className="h-2.5 w-px bg-white/15" />
+            <span className="h-2.5 w-px bg-[#D4D1C7]" />
             <span>{isLiveBackend ? 'PostgreSQL channel' : 'Public infrastructure demo'}</span>
           </div>
           <Link
             to="/"
-            className="flex items-center gap-1.5 text-[13px] font-medium text-slate-300 transition hover:text-civic-cyan"
+            className="flex items-center gap-1.5 text-[13px] font-medium text-[#57534E] transition hover:text-[#0D9488]"
           >
             <ArrowLeft className="h-3.5 w-3.5" /> Back to platform
           </Link>
@@ -634,44 +627,44 @@ function ReportForm({
           <div className="font-mono text-[11.5px] uppercase tracking-[0.12em] text-civic-green">
             {submittedIssue.isBackend ? 'Persisted to PostgreSQL' : 'Report received'}
           </div>
-          <h2 className="heading-section mt-2 text-white">
+          <h2 className="heading-section mt-2 text-[#141413]">
             Your signal is in the queue.
           </h2>
-          <p className="mx-auto mt-2 max-w-[440px] text-[14px] leading-relaxed text-zinc-300">
+          <p className="mx-auto mt-2 max-w-[440px] text-[14px] leading-relaxed text-[#57534E]">
             URBANTIQ created a structured complaint and attached the provisional AI classification for
             operator verification.
           </p>
         </div>
         <div className="p-5 sm:p-6">
-          <div className="flex items-center justify-between rounded-xl border border-civic-cyan/25 bg-civic-cyan/[0.06] px-4 py-3.5">
+          <div className="flex items-center justify-between rounded-xl border border-[#0D9488]/25 bg-[#0D9488]/[0.06] px-4 py-3.5">
             <div>
-              <div className="font-mono text-[11px] uppercase tracking-[0.1em] text-slate-400">
+              <div className="font-mono text-[11px] uppercase tracking-[0.1em] text-[#78716C]">
                 Tracking ID
               </div>
-              <div className="mt-1 font-mono text-[24px] font-bold tracking-[-0.02em] text-civic-cyan">
+              <div className="mt-1 font-mono text-[24px] font-bold tracking-[-0.02em] text-[#0D9488]">
                 {submittedIssue.id}
               </div>
             </div>
             <StatusPill status={submittedIssue.status} />
           </div>
 
-          <div className="mt-4 rounded-xl border border-white/[0.08] bg-white/[0.025] p-4.5">
+          <div className="mt-4 rounded-xl border border-[#E6E4DD] bg-[#FAF9F6] p-4.5">
             <div className="flex items-center justify-between">
-              <span className="flex items-center gap-2 text-[14.5px] font-medium text-white">
-                <Sparkles className="h-4 w-4 text-civic-cyan" /> AI-assisted assessment
+              <span className="flex items-center gap-2 text-[14.5px] font-semibold text-[#141413]">
+                <Sparkles className="h-4 w-4 text-[#0D9488]" /> AI-assisted assessment
               </span>
-              <span className="rounded-md border border-civic-amber/25 bg-civic-amber/[0.08] px-2 py-0.5 font-mono text-[11px] uppercase tracking-[0.07em] text-civic-amber">
+              <span className="rounded-full border border-[#D97706]/25 bg-[#D97706]/[0.08] px-2.5 py-0.5 font-mono text-[11px] uppercase tracking-[0.07em] text-[#B45309]">
                 {classification?.source === 'gemini' ? 'Gemini inference' : 'Demo rules'}
               </span>
             </div>
             <div className="mt-3 flex items-center gap-2.5">
               <SeverityPill severity={submittedIssue.severity} />
-              <span className="text-[13px] text-slate-300">
+              <span className="text-[13px] text-[#57534E]">
                 {CATEGORY_META[submittedIssue.category].label} · {submittedIssue.ai.confidence}%
                 confidence
               </span>
             </div>
-            <p className="mt-3 text-[13.5px] leading-relaxed text-slate-300">
+            <p className="mt-3 text-[13.5px] leading-relaxed text-[#292524]">
               {submittedIssue.ai.analysis}
             </p>
           </div>
@@ -697,22 +690,22 @@ function ReportForm({
 
   return (
     <SpotlightSurface className="overflow-hidden">
-      <div className="flex items-center justify-between border-b border-white/[0.07] px-5 py-4">
+      <div className="flex items-center justify-between border-b border-[#EFEDE7] px-5 py-4">
         <div className="flex items-center gap-2.5">
-          <span className="grid h-8 w-8 place-items-center rounded-lg border border-civic-cyan/30 bg-civic-cyan/[0.1]">
-            <Send className="h-4 w-4 text-civic-cyan" />
+          <span className="grid h-8 w-8 place-items-center rounded-lg border border-[#0D9488]/25 bg-[#0D9488]/[0.08]">
+            <Send className="h-4 w-4 text-[#0D9488]" />
           </span>
           <span className="heading-card">New civic report</span>
         </div>
         <div className="flex items-center gap-3">
           {isLiveBackend ? <LiveTag label="PostgreSQL" /> : <DemoTag />}
-          <span className="hidden font-mono text-[11px] uppercase tracking-[0.08em] text-slate-400 sm:inline">
+          <span className="hidden font-mono text-[11px] uppercase tracking-[0.08em] text-[#78716C] sm:inline">
             ~2 min
           </span>
         </div>
       </div>
 
-      <div className="border-b border-white/[0.06] px-5 py-3.5">
+      <div className="border-b border-[#EFEDE7] px-5 py-3.5">
         <div className="flex items-center gap-0">
           {PROGRESS_STEPS.map((step, index) => (
             <div key={step.number} className="flex flex-1 items-center last:flex-none">
@@ -721,8 +714,8 @@ function ReportForm({
                   className={cn(
                     'grid h-6 w-6 place-items-center rounded-full border font-mono text-[11px]',
                     index + 1 <= currentStep
-                      ? 'border-civic-cyan/45 bg-civic-cyan/[0.14] text-civic-cyan'
-                      : 'border-white/[0.1] text-slate-500',
+                      ? 'border-[#0D9488]/45 bg-[#0D9488]/[0.12] text-[#0F766E]'
+                      : 'border-[#E6E4DD] text-[#78716C]',
                   )}
                 >
                   {index + 1 < currentStep ? <Check className="h-3 w-3" /> : step.number}
@@ -730,7 +723,7 @@ function ReportForm({
                 <span
                   className={cn(
                     'text-[13px] font-medium',
-                    index + 1 <= currentStep ? 'text-slate-200' : 'text-slate-500',
+                    index + 1 <= currentStep ? 'text-[#141413]' : 'text-[#78716C]',
                   )}
                 >
                   {step.label}
@@ -740,7 +733,7 @@ function ReportForm({
                 <span
                   className={cn(
                     'mx-3 h-px flex-1',
-                    index + 1 < currentStep ? 'bg-civic-cyan/40' : 'bg-white/[0.07]',
+                    index + 1 < currentStep ? 'bg-[#0D9488]/40' : 'bg-[#E6E4DD]',
                   )}
                 />
               )}
@@ -752,10 +745,10 @@ function ReportForm({
       <div className="space-y-5 p-5 sm:p-6">
         <div>
           <div className="mb-3 flex items-center justify-between">
-            <span className="text-[12.5px] font-medium uppercase tracking-[0.09em] text-slate-300">
-              What are you reporting? <span className="text-civic-cyan">*</span>
+            <span className="text-[12.5px] font-semibold uppercase tracking-[0.09em] text-[#44403C]">
+              What are you reporting? <span className="text-[#0D9488]">*</span>
             </span>
-            <span className="font-mono text-[11px] uppercase tracking-[0.08em] text-slate-400">
+            <span className="font-mono text-[11px] uppercase tracking-[0.08em] text-[#78716C]">
               Select one
             </span>
           </div>
@@ -771,8 +764,8 @@ function ReportForm({
                   className={cn(
                     'focus-ring group rounded-xl border p-3.5 text-left transition-all duration-200',
                     selected
-                      ? 'border-civic-cyan/50 bg-civic-cyan/[0.1] shadow-[0_0_24px_-12px_rgba(34,211,238,0.55)]'
-                      : 'border-white/[0.08] bg-white/[0.025] hover:border-white/[0.18] hover:bg-white/[0.045]',
+                      ? 'border-[#0D9488] bg-[#0D9488]/[0.07] shadow-sm'
+                      : 'border-[#E6E4DD] bg-[#FAF9F6] hover:border-[#D4D1C7] hover:bg-white',
                   )}
                   aria-pressed={selected}
                 >
@@ -781,8 +774,8 @@ function ReportForm({
                       className="grid h-7 w-7 place-items-center rounded-md border"
                       style={{
                         color: meta.color,
-                        borderColor: selected ? `${meta.color}45` : 'rgba(148,163,184,0.16)',
-                        backgroundColor: selected ? `${meta.color}18` : 'rgba(255,255,255,0.03)',
+                        borderColor: selected ? `${meta.color}45` : '#E6E4DD',
+                        backgroundColor: selected ? `${meta.color}18` : '#FFFFFF',
                       }}
                     >
                       <CategoryIcon
@@ -791,9 +784,9 @@ function ReportForm({
                         className="h-6 w-6 border-0 bg-transparent"
                       />
                     </span>
-                    {selected && <Check className="h-4 w-4 text-civic-cyan" />}
+                    {selected && <Check className="h-4 w-4 text-[#0D9488]" />}
                   </div>
-                  <div className="mt-2.5 text-[13.5px] font-medium leading-tight text-slate-100">
+                  <div className="mt-2.5 text-[13.5px] font-medium leading-tight text-[#141413]">
                     {meta.label}
                   </div>
                 </button>
@@ -827,8 +820,8 @@ function ReportForm({
               className={cn(
                 'absolute bottom-3 right-3 grid h-8 w-8 place-items-center rounded-lg border transition',
                 isListening
-                  ? 'border-civic-rose/45 bg-civic-rose/[0.16] text-civic-rose'
-                  : 'border-white/[0.1] bg-white/[0.04] text-slate-300 hover:text-white',
+                  ? 'border-[#E11D48]/45 bg-[#E11D48]/[0.1] text-[#BE123C]'
+                  : 'border-[#E6E4DD] bg-white text-[#57534E] hover:text-[#141413]',
               )}
               aria-label={isListening ? 'Stop voice input' : 'Describe issue by voice'}
               title="Voice input"
@@ -847,10 +840,10 @@ function ReportForm({
 
         <div>
           <div className="mb-2 flex items-center justify-between">
-            <span className="text-[12px] font-medium uppercase tracking-[0.09em] text-slate-300">
+            <span className="text-[12px] font-semibold uppercase tracking-[0.09em] text-[#44403C]">
               Photo evidence
             </span>
-            <span className="text-[11.5px] text-slate-400">Optional · JPG, PNG, WebP</span>
+            <span className="text-[11.5px] text-[#78716C]">Optional · JPG, PNG, WebP</span>
           </div>
           {imagePreview ? (
             <div className="relative overflow-hidden rounded-xl border border-white/[0.1]">
@@ -890,8 +883,8 @@ function ReportForm({
               className={cn(
                 'flex cursor-pointer flex-col items-center justify-center rounded-xl border border-dashed px-4 py-6 transition',
                 isDragging
-                  ? 'border-civic-cyan/55 bg-civic-cyan/[0.07]'
-                  : 'border-white/[0.14] bg-white/[0.02] hover:border-civic-cyan/35',
+                  ? 'border-[#0D9488] bg-[#0D9488]/[0.06]'
+                  : 'border-[#D4D1C7] bg-[#FAF9F6] hover:border-[#0D9488]/50',
               )}
               onClick={() => fileInputRef.current?.click()}
               role="button"
@@ -900,13 +893,13 @@ function ReportForm({
                 if (event.key === 'Enter' || event.key === ' ') fileInputRef.current?.click()
               }}
             >
-              <span className="grid h-10 w-10 place-items-center rounded-xl border border-white/[0.1] bg-white/[0.04] text-slate-300">
+              <span className="grid h-10 w-10 place-items-center rounded-xl border border-[#E6E4DD] bg-white text-[#57534E]">
                 <ImagePlus className="h-4.5 w-4.5" />
               </span>
-              <span className="mt-2.5 text-[13.5px] font-medium text-slate-200">
-                Drag a photo here, or <span className="text-civic-cyan">browse</span>
+              <span className="mt-2.5 text-[13.5px] font-medium text-[#141413]">
+                Drag a photo here, or <span className="text-[#0D9488]">browse</span>
               </span>
-              <span className="mt-1 text-[12px] text-slate-400">
+              <span className="mt-1 text-[12px] text-[#78716C]">
                 A clear image improves classification confidence.
               </span>
               <input
@@ -953,15 +946,15 @@ function ReportForm({
           </Field>
         </div>
 
-        <div className="rounded-xl border border-white/[0.09] bg-white/[0.025] p-3.5">
+        <div className="rounded-xl border border-[#E6E4DD] bg-[#FAF9F6] p-3.5">
           <div className="flex items-center justify-between gap-3">
             <div className="flex items-center gap-3">
-              <span className="grid h-8 w-8 place-items-center rounded-lg border border-white/[0.09] bg-white/[0.04] text-slate-300">
+              <span className="grid h-8 w-8 place-items-center rounded-lg border border-[#E6E4DD] bg-white text-[#0D9488]">
                 <MapPin className="h-4 w-4" />
               </span>
               <div>
-                <div className="text-[13.5px] font-medium text-slate-200">Location capture</div>
-                <div className="mt-0.5 font-mono text-[11.5px] text-slate-400">
+                <div className="text-[13.5px] font-semibold text-[#141413]">Location capture</div>
+                <div className="mt-0.5 font-mono text-[11.5px] text-[#78716C]">
                   {coords
                     ? `${coords.lat.toFixed(5)}, ${coords.lng.toFixed(5)} · GPS`
                     : 'Share GPS or use area context'}
@@ -1014,13 +1007,13 @@ function ReportForm({
               exit={{ opacity: 0, height: 0 }}
               className="overflow-hidden"
             >
-              <div className="rounded-xl border border-civic-cyan/30 bg-civic-cyan/[0.06] p-4">
+              <div className="rounded-xl border border-[#0D9488]/25 bg-[#0D9488]/[0.06] p-4">
                 <div className="flex items-center gap-2.5">
-                  <Loader2 className="h-4 w-4 animate-spin text-civic-cyan" />
-                  <span className="text-[14px] font-medium text-white">
+                  <Loader2 className="h-4 w-4 animate-spin text-[#0D9488]" />
+                  <span className="text-[14px] font-semibold text-[#141413]">
                     Analyzing civic signal…
                   </span>
-                  <span className="ml-auto font-mono text-[11px] uppercase tracking-[0.08em] text-civic-cyan">
+                  <span className="ml-auto font-mono text-[11px] uppercase tracking-[0.08em] text-[#0F766E]">
                     Triage pipeline
                   </span>
                 </div>
@@ -1035,10 +1028,10 @@ function ReportForm({
                         className={cn(
                           'grid h-4 w-4 place-items-center rounded-full border',
                           analysisStep > index
-                            ? 'border-civic-green/40 bg-civic-green/[0.14] text-civic-green'
+                            ? 'border-[#059669]/40 bg-[#059669]/[0.14] text-[#059669]'
                             : analysisStep === index
-                              ? 'border-civic-cyan/40 bg-civic-cyan/[0.14] text-civic-cyan'
-                              : 'border-white/[0.1] text-slate-600',
+                              ? 'border-[#0D9488]/40 bg-[#0D9488]/[0.14] text-[#0D9488]'
+                              : 'border-[#E6E4DD] text-[#78716C]',
                         )}
                       >
                         {analysisStep > index ? (
@@ -1050,7 +1043,7 @@ function ReportForm({
                       <span
                         className={cn(
                           'text-[12.5px]',
-                          analysisStep >= index ? 'text-slate-200' : 'text-slate-500',
+                          analysisStep >= index ? 'font-medium text-[#141413]' : 'text-[#78716C]',
                         )}
                       >
                         {label}
@@ -1070,18 +1063,18 @@ function ReportForm({
               exit={{ opacity: 0, height: 0 }}
               className="overflow-hidden"
             >
-              <div className="rounded-xl border border-civic-cyan/30 bg-civic-cyan/[0.06] p-4">
+              <div className="rounded-xl border border-[#0D9488]/25 bg-[#0D9488]/[0.06] p-4">
                 <div className="flex items-center justify-between">
-                  <span className="flex items-center gap-2 text-[14px] font-medium text-civic-cyan">
+                  <span className="flex items-center gap-2 text-[14px] font-semibold text-[#0F766E]">
                     <Sparkles className="h-4 w-4" /> Signal classified
                   </span>
-                  <span className="rounded-md border border-civic-amber/25 bg-civic-amber/[0.08] px-2 py-0.5 font-mono text-[11px] uppercase tracking-[0.07em] text-civic-amber">
+                  <span className="rounded-full border border-[#D97706]/25 bg-[#D97706]/[0.08] px-2.5 py-0.5 font-mono text-[11px] uppercase tracking-[0.07em] text-[#B45309]">
                     {classification.source === 'gemini' ? 'Gemini analysis' : 'Demo classifier'}
                   </span>
                 </div>
                 <div className="mt-3 flex flex-wrap items-center gap-2">
                   <SeverityPill severity={classification.severity} />
-                  <span className="flex items-center gap-1.5 rounded-md border border-white/[0.1] bg-white/[0.04] px-2.5 py-1 text-[12px] text-slate-200">
+                  <span className="flex items-center gap-1.5 rounded-full border border-[#E6E4DD] bg-white px-2.5 py-1 text-[12px] text-[#141413]">
                     <CategoryIcon
                       category={classification.category}
                       size="xs"
@@ -1089,15 +1082,15 @@ function ReportForm({
                     />
                     {CATEGORY_META[classification.category].label}
                   </span>
-                  <span className="ml-auto font-mono text-[12px] text-slate-300">
+                  <span className="ml-auto font-mono text-[12px] text-[#57534E]">
                     {classification.confidence}% confidence
                   </span>
                 </div>
-                <p className="mt-3 text-[13.5px] leading-relaxed text-slate-200">
+                <p className="mt-3 text-[13.5px] leading-relaxed text-[#292524]">
                   {classification.summary}
                 </p>
                 {classification.category !== category && (
-                  <div className="mt-2.5 rounded-lg border border-civic-indigo/25 bg-civic-indigo/[0.08] px-3 py-2 text-[12px] text-civic-indigo">
+                  <div className="mt-2.5 rounded-lg border border-[#4F46E5]/25 bg-[#4F46E5]/[0.08] px-3 py-2 text-[12px] text-[#4338CA]">
                     Description signals suggest &ldquo;{CATEGORY_META[classification.category].label}
                     &rdquo; fits better than your initial category. The suggested category will be
                     used.
@@ -1107,13 +1100,13 @@ function ReportForm({
                   {classification.signals.slice(0, 3).map((signal) => (
                     <span
                       key={signal}
-                      className="rounded-md border border-white/[0.08] bg-white/[0.04] px-2 py-0.5 font-mono text-[11px] uppercase tracking-[0.06em] text-slate-300"
+                      className="rounded-full border border-[#E6E4DD] bg-white px-2.5 py-0.5 font-mono text-[11px] uppercase tracking-[0.06em] text-[#57534E]"
                     >
                       {signal}
                     </span>
                   ))}
                 </div>
-                <p className="mt-2.5 text-[11.5px] leading-relaxed text-slate-400">
+                <p className="mt-2.5 text-[11.5px] leading-relaxed text-[#78716C]">
                   {classification.notice ??
                     'Provisional inference. A city operator must verify this assessment before dispatch.'}
                 </p>
@@ -1260,12 +1253,12 @@ function TrackPanel({
   return (
     <div className="space-y-5">
       <SpotlightSurface className="overflow-hidden">
-        <div className="panel-header">
+        <div className="panel-header border-b border-[#EFEDE7] px-5 py-4">
           <div>
-            <div className="eyebrow mb-1.5">Complaint register</div>
+            <div className="eyebrow mb-1">Complaint register</div>
             <h2 className="heading-card">Track your reports</h2>
           </div>
-          <span className="font-mono text-[11.5px] uppercase tracking-[0.08em] text-slate-400">
+          <span className="font-mono text-[11.5px] uppercase tracking-[0.08em] text-[#78716C]">
             {myIssues.length} tracked
           </span>
         </div>
@@ -1303,7 +1296,7 @@ function TrackPanel({
                 setSearched(true)
                 setEditing(false)
               }}
-              className="text-[12.5px] text-slate-400 transition hover:text-civic-cyan"
+              className="text-[12.5px] text-[#78716C] transition hover:text-[#0D9488]"
             >
               Try a demo report · {DEMO_EXAMPLE_ID}
             </button>
@@ -1311,7 +1304,7 @@ function TrackPanel({
               <button
                 type="button"
                 onClick={onOpenAuth}
-                className="text-[12.5px] font-medium text-civic-cyan hover:text-cyan-200"
+                className="text-[12.5px] font-medium text-[#0D9488] hover:text-[#0F766E]"
               >
                 Sign in to query PostgreSQL reports
               </button>
@@ -1337,12 +1330,12 @@ function TrackPanel({
                     className={cn(
                       'flex w-full items-center gap-3 rounded-xl border px-3.5 py-2.5 text-left transition',
                       selectedId === issue.id
-                        ? 'border-civic-cyan/35 bg-civic-cyan/[0.08]'
-                        : 'border-white/[0.08] bg-white/[0.02] hover:border-white/[0.16]',
+                        ? 'border-[#0D9488] bg-[#0D9488]/[0.06]'
+                        : 'border-[#E6E4DD] bg-[#FAF9F6] hover:border-[#D4D1C7]',
                     )}
                   >
-                    <span className="font-mono text-[12px] font-medium text-civic-cyan">{issue.id}</span>
-                    <span className="min-w-0 flex-1 truncate text-[13.5px] font-medium text-slate-200">
+                    <span className="font-mono text-[12px] font-semibold text-[#0D9488]">{issue.id}</span>
+                    <span className="min-w-0 flex-1 truncate text-[13.5px] font-medium text-[#141413]">
                       {issue.title}
                     </span>
                     {issue.isBackend && (
@@ -1376,12 +1369,12 @@ function TrackPanel({
           animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
           className="panel overflow-hidden"
         >
-          <div className="flex items-center justify-between border-b border-white/[0.07] px-5 py-3.5">
+          <div className="flex items-center justify-between border-b border-[#EFEDE7] px-5 py-3.5">
             <div className="flex items-center gap-2.5">
-              <span className="font-mono text-[13px] font-medium text-civic-cyan">{selected.id}</span>
+              <span className="font-mono text-[13px] font-semibold text-[#0D9488]">{selected.id}</span>
               <StatusPill status={selected.status} />
               {selected.isBackend && (
-                <span className="rounded-md border border-civic-green/25 bg-civic-green/10 px-2 py-0.5 font-mono text-[11px] uppercase text-civic-green">
+                <span className="rounded-full border border-[#059669]/25 bg-[#059669]/10 px-2.5 py-0.5 font-mono text-[11px] uppercase text-[#047857]">
                   PostgreSQL
                 </span>
               )}
@@ -1391,12 +1384,12 @@ function TrackPanel({
                 <button
                   type="button"
                   onClick={startEdit}
-                  className="flex items-center gap-1.5 rounded-lg border border-white/[0.1] bg-white/[0.04] px-2.5 py-1 text-[12px] font-medium text-slate-200 transition hover:border-civic-cyan/35 hover:text-civic-cyan"
+                  className="flex items-center gap-1.5 rounded-full border border-[#E6E4DD] bg-[#FAF9F6] px-3 py-1 text-[12px] font-medium text-[#141413] transition hover:border-[#0D9488]/40 hover:text-[#0D9488]"
                 >
                   <Edit3 className="h-3.5 w-3.5" /> Edit
                 </button>
               )}
-              <span className="text-[12px] text-slate-400">
+              <span className="text-[12px] text-[#78716C]">
                 Updated {relativeTime(selected.updatedAt)}
               </span>
             </div>
@@ -1438,11 +1431,11 @@ function TrackPanel({
               <div className="flex items-start gap-3">
                 <CategoryIcon category={selected.category} size="md" />
                 <div>
-                  <h3 className="text-[18px] font-semibold leading-snug tracking-[-0.02em] text-white">
+                  <h3 className="text-[18px] font-semibold leading-snug tracking-[-0.02em] text-[#141413]">
                     {selected.title}
                   </h3>
-                  <div className="mt-1.5 flex items-center gap-1.5 text-[12.5px] text-slate-400">
-                    <MapPin className="h-3.5 w-3.5 text-civic-cyan/80" />
+                  <div className="mt-1.5 flex items-center gap-1.5 text-[12.5px] text-[#57534E]">
+                    <MapPin className="h-3.5 w-3.5 text-[#0D9488]" />
                     {selected.location.address} · {selected.location.area}
                   </div>
                 </div>
@@ -1460,8 +1453,8 @@ function TrackPanel({
                         className={cn(
                           'grid h-6 w-6 place-items-center rounded-full border text-[11px] font-mono',
                           complete
-                            ? 'border-civic-cyan/45 bg-civic-cyan/[0.15] text-civic-cyan'
-                            : 'border-white/[0.1] text-slate-500',
+                            ? 'border-[#0D9488]/45 bg-[#0D9488]/[0.12] text-[#0F766E]'
+                            : 'border-[#E6E4DD] text-[#78716C]',
                         )}
                       >
                         {meta.step < STATUS_META[selected.status].step ? (
@@ -1473,7 +1466,7 @@ function TrackPanel({
                       <span
                         className={cn(
                           'whitespace-nowrap font-mono text-[11px] uppercase tracking-[0.04em]',
-                          complete ? 'text-slate-200' : 'text-slate-500',
+                          complete ? 'text-[#141413]' : 'text-[#78716C]',
                         )}
                       >
                         {status}
@@ -1484,8 +1477,8 @@ function TrackPanel({
                         className={cn(
                           'mb-5 h-px flex-1',
                           complete && meta.step < STATUS_META[selected.status].step
-                            ? 'bg-civic-cyan/40'
-                            : 'bg-white/[0.08]',
+                            ? 'bg-[#0D9488]/40'
+                            : 'bg-[#E6E4DD]',
                         )}
                       />
                     )}
@@ -1495,26 +1488,26 @@ function TrackPanel({
             </div>
 
             <div className="mt-5 grid grid-cols-2 gap-3">
-              <div className="rounded-xl border border-white/[0.08] bg-white/[0.025] px-3.5 py-2.5">
-                <div className="font-mono text-[11px] uppercase tracking-[0.08em] text-slate-400">Reported</div>
-                <div className="mt-1 text-[13.5px] font-medium text-slate-200">{formatDate(selected.reportedAt)}</div>
+              <div className="rounded-xl border border-[#E6E4DD] bg-[#FAF9F6] px-3.5 py-2.5">
+                <div className="font-mono text-[11px] uppercase tracking-[0.08em] text-[#78716C]">Reported</div>
+                <div className="mt-1 text-[13.5px] font-medium text-[#141413]">{formatDate(selected.reportedAt)}</div>
               </div>
-              <div className="rounded-xl border border-white/[0.08] bg-white/[0.025] px-3.5 py-2.5">
-                <div className="font-mono text-[11px] uppercase tracking-[0.08em] text-slate-400">AI severity</div>
+              <div className="rounded-xl border border-[#E6E4DD] bg-[#FAF9F6] px-3.5 py-2.5">
+                <div className="font-mono text-[11px] uppercase tracking-[0.08em] text-[#78716C]">AI severity</div>
                 <div className="mt-1.5 flex items-center gap-1.5">
                   <SeverityPill severity={selected.severity} showDot={false} />
                 </div>
               </div>
             </div>
 
-            <div className="mt-3.5 rounded-xl border border-white/[0.08] bg-white/[0.02] p-3.5">
+            <div className="mt-3.5 rounded-xl border border-[#E6E4DD] bg-[#FAF9F6] p-3.5">
               <div className="flex items-center gap-2">
-                <Clock3 className="h-3.5 w-3.5 text-slate-400" />
-                <span className="font-mono text-[11px] uppercase tracking-[0.08em] text-slate-400">
+                <Clock3 className="h-3.5 w-3.5 text-[#78716C]" />
+                <span className="font-mono text-[11px] uppercase tracking-[0.08em] text-[#78716C]">
                   Latest activity
                 </span>
               </div>
-              <p className="mt-2 text-[13px] leading-relaxed text-slate-300">
+              <p className="mt-2 text-[13px] leading-relaxed text-[#44403C]">
                 {selected.notes[selected.notes.length - 1]?.message ??
                   'Report queued for verification.'}
               </p>

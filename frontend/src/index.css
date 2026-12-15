@@ -121,6 +121,33 @@
     outline: 2px solid rgba(13, 148, 136, 0.65);
     outline-offset: 2px;
   }
+
+  .civic-input,
+  .civic-select {
+    width: 100%;
+    border-radius: 12px;
+    border: 1px solid #e6e4dd;
+    background-color: #faf9f6;
+    padding: 0.65rem 0.9rem;
+    font-size: 0.875rem;
+    color: #141413;
+    transition:
+      border-color 150ms ease,
+      background-color 150ms ease,
+      box-shadow 150ms ease;
+  }
+
+  .civic-input::placeholder {
+    color: #78716c;
+  }
+
+  .civic-input:focus,
+  .civic-select:focus {
+    outline: none;
+    border-color: #0d9488;
+    background-color: #ffffff;
+    box-shadow: 0 0 0 3px rgba(13, 148, 136, 0.12);
+  }
 }
 
 /* Custom scrollbar */
