@@ -3,9 +3,9 @@
 
 **Turning civic complaints into intelligent infrastructure decisions.**
 
-CivicOS is an AI-powered civic intelligence platform designed to help cities identify, understand, prioritize, and manage infrastructure problems more efficiently.
+UrbanTIQ is an AI-powered civic intelligence platform designed to help cities identify, understand, prioritize, and manage infrastructure problems more efficiently.
 
-Instead of functioning as just another complaint-reporting portal, CivicOS aims to act as a **City Intelligence Layer** that transforms citizen reports into actionable insights and data-driven maintenance decisions.
+Instead of functioning as just another complaint-reporting portal, UrbanTIQ aims to act as a **City Intelligence Layer** that transforms citizen reports into actionable insights and data-driven maintenance decisions.
 
 ---
 
@@ -21,11 +21,11 @@ Cities face recurring infrastructure challenges:
 
 Traditional complaint systems primarily focus on collecting and tracking complaints. However, city administrators also need to understand which problems are most urgent, where issues are recurring, and how limited resources should be allocated.
 
-**CivicOS addresses this gap by connecting civic reporting with AI-powered analysis and resource optimization.**
+**UrbanTIQ addresses this gap by connecting civic reporting with AI-powered analysis and resource optimization.**
 
 ## 💡 Our Solution
 
-CivicOS introduces an intelligent workflow that converts individual civic complaints into city-level maintenance insights.
+UrbanTIQ introduces an intelligent workflow that converts individual civic complaints into city-level maintenance insights.
 
 ### Core Capabilities
 
@@ -40,11 +40,11 @@ CivicOS introduces an intelligent workflow that converts individual civic compla
 | Resource Optimization | Recommends how available maintenance teams, budgets, and working hours can be allocated. |
 | Data-Driven Insights | Helps identify recurring problems and infrastructure hotspots. |
 
-## 🧠 What Makes CivicOS Different?
+## 🧠 What Makes UrbanTIQ Different?
 
 Most civic platforms focus on complaint registration and tracking.
 
-CivicOS focuses on the decision-making process that follows.
+UrbanTIQ focuses on the decision-making process that follows.
 
 ### AI City Brain
 
@@ -297,7 +297,7 @@ Potential areas of expansion include:
 
 ## ⚠️ Current Prototype Disclaimer
 
-CivicOS is a developing prototype. AI-assisted analysis and resource allocation recommendations are intended to support administrative decision-making.
+UrbanTIQ is a developing prototype. AI-assisted analysis and resource allocation recommendations are intended to support administrative decision-making.
 
 Demonstration data and simulated recommendations should not be interpreted as official municipal records, confirmed repair schedules, or guaranteed government action.
 
